@@ -137,7 +137,6 @@ function renderHomeView() {
 
 function renderAboutView() {
   const t = I18N[state.lang].about;
-  const edu = PROFILE.education[state.lang];
 
   const links = [
     `<a href="${PROFILE.links.github}" target="_blank" rel="noopener noreferrer" class="editorial-link">github</a>`,
@@ -176,11 +175,21 @@ function renderAboutView() {
     `;
   }).join('');
 
+  const eduHtml = PROFILE.education[state.lang]
+    .map(
+      (edu) => `
+      <p class="about-text">
+        ${edu.prefix}<a href="${edu.url}" target="_blank" rel="noopener noreferrer" class="editorial-link">${edu.school}</a>${edu.suffix}
+      </p>
+    `
+    )
+    .join('');
+
   const certsHtml = CERTIFICATIONS.map(
     (cert) => `
-      <a href="${cert.credentialUrl}" target="_blank" rel="noopener noreferrer" class="cert-card cert-card--${cert.badge}">
+      <a href="${cert.credentialUrl}" target="_blank" rel="noopener noreferrer" class="cert-card cert-card--${cert.accent}">
         <div class="cert-badge-box">
-          ${renderToolIcon(cert.badge)}
+          <img src="${cert.badgeImg}" alt="${cert.title[state.lang]}" width="68" height="68" loading="lazy" />
         </div>
         <div class="cert-info">
           <span class="cert-status">${VERIFIED_ICON_SVG} ${cert.status[state.lang]}</span>
@@ -229,9 +238,7 @@ function renderAboutView() {
 
         <div class="about-topic">
           <h2 class="about-topic-title">${t.educationTitle}</h2>
-          <p class="about-text">
-            ${edu.prefix}<a href="${edu.url}" target="_blank" rel="noopener noreferrer" class="editorial-link">${edu.school}</a>${edu.suffix}
-          </p>
+          <div class="edu-list">${eduHtml}</div>
         </div>
 
         <div class="about-topic">

@@ -31,6 +31,8 @@ const requiredFiles = [
   'assets/flammarion-1888.jpg',
   'assets/pedro-marcon-cv-en.pdf',
   'assets/pedro-marcon-cv-pt.pdf',
+  'assets/badges/lfs162.png',
+  'assets/badges/cisco-net.png',
   'assets/diagrams/rotasegura-arch.svg',
   'assets/diagrams/cam-arch.svg',
   'assets/diagrams/homelab-arch.svg',
@@ -89,8 +91,17 @@ assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join
 // 5. Validar currículo, educação, certificações, projetos, stack e artigos Markdown
 assert(existsSync(resolve(ROOT, PROFILE.resume.en.href)), 'PDF do currículo EN ausente');
 assert(existsSync(resolve(ROOT, PROFILE.resume.pt.href)), 'PDF do currículo PT ausente');
-assert(PROFILE.education.en.school && PROFILE.education.pt.school, 'Educação incompleta em PROFILE');
+assert(
+  Array.isArray(PROFILE.education.en) &&
+    Array.isArray(PROFILE.education.pt) &&
+    PROFILE.education.en.length === PROFILE.education.pt.length &&
+    PROFILE.education.en.length >= 1,
+  'Educação incompleta em PROFILE'
+);
 assert(CERTIFICATIONS.length >= 1, 'Lista de certificações vazia');
+for (const cert of CERTIFICATIONS) {
+  assert(existsSync(resolve(ROOT, cert.badgeImg)), `Badge de certificação ausente: ${cert.badgeImg}`);
+}
 
 assert(PROJECTS.length >= 5, `Esperados pelo menos 5 projetos curados, encontrados: ${PROJECTS.length}`);
 for (const project of PROJECTS) {

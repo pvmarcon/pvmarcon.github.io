@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" fill="#08090b" />
-  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#2e3542" stroke-width="2" />
-  <path d="M16 22 L30 32 L16 42" fill="none" stroke="#3fb950" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter" />
-  <rect x="34" y="38" width="14" height="4.5" fill="#e4e7ec" />
+  <!-- Pure obsidian canvas echoing the monochrome engraving aesthetic -->
+  <rect width="64" height="64" fill="#000000" />
+  <!-- Subtle celestial orbital ring + cardinal astrolabe ticks (Flammarion homage) -->
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#2f3542" stroke-width="1.5" />
+  <path d="M32 5v4M32 55v4M5 32h4M55 32h4" stroke="#525b6e" stroke-width="1.5" stroke-linecap="round" />
+  <!-- Closed contour integral symbol (∮): exact sciences, vector calculus & celestial loop -->
+  <circle cx="32" cy="32" r="10.5" fill="none" stroke="#e39a3c" stroke-width="3.2" />
+  <path
+    d="M41.5 14.5 C36.5 10.5 32.5 14.5 32 23 L32 41 C31.5 49.5 27.5 53.5 22.5 49.5"
+    fill="none"
+    stroke="#f3f4f6"
+    stroke-width="4.4"
+    stroke-linecap="round"
+  />
+  <!-- Terminal serif dots of the integral curve -->
+  <circle cx="42" cy="15" r="2.2" fill="#f3f4f6" />
+  <circle cx="22" cy="49" r="2.2" fill="#f3f4f6" />
 </svg>

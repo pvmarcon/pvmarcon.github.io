@@ -1,21 +1,18 @@
 /**
  * Centralized bilingual (EN default / PT-BR) configuration for portfolio & blog.
- * - Update personal links (LinkedIn slug, email) in PROFILE.links.
- * - Replace assets/pedro-marcon-cv-en.pdf and assets/pedro-marcon-cv-pt.pdf with your latest PDFs.
- * - Add/update real badges & Credly links inside CERTIFICATIONS.
  */
 
 export const PROFILE = {
   handle: 'pvmarcon',
   displayName: 'pedro marcon',
   location: {
-    en: 'Brazil',
-    pt: 'Brasil',
+    en: 'Marília, SP — Brazil',
+    pt: 'Marília, SP — Brasil',
   },
   links: {
     github: 'https://github.com/pvmarcon',
-    linkedin: 'https://www.linkedin.com/in/pvmarcon',
-    email: null, // e.g. 'mailto:your-email@domain.com'
+    linkedin: 'https://www.linkedin.com/in/pedro-marcon-7283bb1b3/',
+    email: 'mailto:pedro.marcon35@gmail.com',
   },
   resume: {
     en: {
@@ -28,21 +25,43 @@ export const PROFILE = {
     },
   },
   education: {
-    en: {
-      prefix: 'pursuing a degree in systems analysis and development at ',
-      school: 'unimar',
-      url: 'https://oficial.unimar.br/',
-      suffix: '.',
-    },
-    pt: {
-      prefix: 'cursando análise e desenvolvimento de sistemas na ',
-      school: 'unimar',
-      url: 'https://oficial.unimar.br/',
-      suffix: '.',
-    },
+    en: [
+      {
+        prefix: 'pursuing a degree in systems analysis and development at ',
+        school: 'unimar',
+        url: 'https://oficial.unimar.br/',
+        suffix: ' (2026 – 2028).',
+      },
+      {
+        prefix: 'maintenance electrician technician at ',
+        school: 'senai',
+        url: 'https://www.sp.senai.br/',
+        suffix: ' (2024 – 2025) — hardware, electronics, root cause analysis, and c++ with arduino/esp32.',
+      },
+    ],
+    pt: [
+      {
+        prefix: 'cursando análise e desenvolvimento de sistemas na ',
+        school: 'unimar',
+        url: 'https://oficial.unimar.br/',
+        suffix: ' (2026 – 2028).',
+      },
+      {
+        prefix: 'técnico em eletricista de manutenção pelo ',
+        school: 'senai',
+        url: 'https://www.sp.senai.br/',
+        suffix: ' (2024 – 2025) — hardware, eletrônica, análise de causa raiz e c++ com arduino/esp32.',
+      },
+    ],
   },
   experiences: {
     en: [
+      {
+        role: 'voluntary programming & electronics tutor',
+        place: 'senai (2024 – 2025)',
+        url: 'https://www.sp.senai.br/',
+        past: true,
+      },
       {
         role: 'java development & devops',
         place: 'open-source projects & linux homelab',
@@ -51,6 +70,12 @@ export const PROFILE = {
       },
     ],
     pt: [
+      {
+        role: 'monitoria voluntária de programação e eletrônica',
+        place: 'senai (2024 – 2025)',
+        url: 'https://www.sp.senai.br/',
+        past: true,
+      },
       {
         role: 'desenvolvimento java e estudos em devops',
         place: 'projetos open-source e homelab linux',
@@ -63,39 +88,41 @@ export const PROFILE = {
 
 export const CERTIFICATIONS = [
   {
-    id: 'java-spring-professional',
-    badge: 'java',
+    id: 'lfs162',
+    badgeImg: './assets/badges/lfs162.png',
+    accent: 'linux',
     status: {
-      en: 'coursework & labs',
-      pt: 'formação & labs',
+      en: 'verified credential',
+      pt: 'credencial verificada',
     },
     title: {
-      en: 'Java & Spring Boot Professional Track',
-      pt: 'Formação Java & Spring Boot Professional',
+      en: 'LFS162: Introduction to DevOps and Site Reliability Engineering',
+      pt: 'LFS162: Introduction to DevOps and Site Reliability Engineering',
     },
-    issuer: 'DevSuperior',
-    credentialUrl: 'https://github.com/pvmarcon/java-spring-studies',
+    issuer: 'The Linux Foundation',
+    credentialUrl: 'https://www.credly.com/badges/f9a4ddf8-5360-4425-8f26-cea62fb5e9b7/linked_in_profile',
     cta: {
-      en: 'view repositories ↗',
-      pt: 'ver repositórios ↗',
+      en: 'view on credly ↗',
+      pt: 'ver no credly ↗',
     },
   },
   {
-    id: 'linux-cloud-devops',
-    badge: 'linux',
+    id: 'cisco-network-technician',
+    badgeImg: './assets/badges/cisco-net.png',
+    accent: 'java',
     status: {
-      en: 'in progress · certification track',
-      pt: 'em andamento · trilha de certificação',
+      en: 'verified credential',
+      pt: 'credencial verificada',
     },
     title: {
-      en: 'Linux, Containers & Cloud DevOps (LPI / AWS)',
-      pt: 'Linux, Containers & Cloud DevOps (LPI / AWS)',
+      en: 'Network Technician Career Path',
+      pt: 'Network Technician Career Path',
     },
-    issuer: 'Linux Professional Institute · AWS',
-    credentialUrl: 'https://github.com/pvmarcon',
+    issuer: 'Cisco Networking Academy',
+    credentialUrl: 'https://www.credly.com/badges/6d12662b-9cd1-476b-b25b-2a67e44ba172/linked_in_profile',
     cta: {
-      en: 'view labs on github ↗',
-      pt: 'ver labs no github ↗',
+      en: 'view on credly ↗',
+      pt: 'ver no credly ↗',
     },
   },
 ];
