@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { I18N, POSTS, PROJECTS, STACK_LAYERS } from '../js/data.js';
+import { CERTIFICATIONS, I18N, POSTS, PROFILE, PROJECTS, STACK_LAYERS } from '../js/data.js';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const errors = [];
@@ -29,6 +29,8 @@ const requiredFiles = [
   'js/app.js',
   'assets/favicon.svg',
   'assets/flammarion-1888.jpg',
+  'assets/pedro-marcon-cv-en.pdf',
+  'assets/pedro-marcon-cv-pt.pdf',
   'assets/diagrams/rotasegura-arch.svg',
   'assets/diagrams/cam-arch.svg',
   'assets/diagrams/homelab-arch.svg',
@@ -62,7 +64,7 @@ for (const ref of localAssetRefs) {
   assert(existsSync(diskPath), `Asset local referenciado em index.html não existe: ${ref}`);
 }
 
-// 4. Validar paridade bilíngue (PT-BR <-> EN)
+// 4. Validar paridade bilíngue (EN <-> PT-BR)
 function collectKeys(obj, prefix = '') {
   const keys = [];
   for (const [k, v] of Object.entries(obj)) {
@@ -76,19 +78,24 @@ function collectKeys(obj, prefix = '') {
   return keys.sort();
 }
 
-const ptKeys = collectKeys(I18N.pt);
 const enKeys = collectKeys(I18N.en);
-const missingInEn = ptKeys.filter((k) => !enKeys.includes(k));
+const ptKeys = collectKeys(I18N.pt);
 const missingInPt = enKeys.filter((k) => !ptKeys.includes(k));
+const missingInEn = ptKeys.filter((k) => !enKeys.includes(k));
 
-assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join(', ')}`);
 assert(missingInPt.length === 0, `Chaves ausentes em I18N.pt: ${missingInPt.join(', ')}`);
+assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join(', ')}`);
 
-// 5. Validar estrutura de projetos, stack com ícones e artigos Markdown + diagramas
+// 5. Validar currículo, educação, certificações, projetos, stack e artigos Markdown
+assert(existsSync(resolve(ROOT, PROFILE.resume.en.href)), 'PDF do currículo EN ausente');
+assert(existsSync(resolve(ROOT, PROFILE.resume.pt.href)), 'PDF do currículo PT ausente');
+assert(PROFILE.education.en.school && PROFILE.education.pt.school, 'Educação incompleta em PROFILE');
+assert(CERTIFICATIONS.length >= 1, 'Lista de certificações vazia');
+
 assert(PROJECTS.length >= 5, `Esperados pelo menos 5 projetos curados, encontrados: ${PROJECTS.length}`);
 for (const project of PROJECTS) {
   assert(project.repoUrl.startsWith('https://github.com/'), `URL inválida no projeto ${project.id}`);
-  assert(project.description.pt && project.description.en, `Descrição bilíngue incompleta em ${project.id}`);
+  assert(project.description.en && project.description.pt, `Descrição bilíngue incompleta em ${project.id}`);
 }
 
 assert(STACK_LAYERS.length === 4, `Esperadas 4 camadas de stack, encontradas: ${STACK_LAYERS.length}`);
@@ -101,10 +108,10 @@ for (const layer of STACK_LAYERS) {
 
 assert(POSTS.length >= 1, 'Esperado pelo menos 1 artigo em POSTS');
 for (const post of POSTS) {
-  assert(post.title.pt && post.title.en, `Título bilíngue ausente no post ${post.slug}`);
-  assert(post.summary.pt && post.summary.en, `Resumo bilíngue ausente no post ${post.slug}`);
+  assert(post.title.en && post.title.pt, `Título bilíngue ausente no post ${post.slug}`);
+  assert(post.summary.en && post.summary.pt, `Resumo bilíngue ausente no post ${post.slug}`);
   assert(post.tags.length > 0, `Tags ausentes no post ${post.slug}`);
-  for (const lang of ['pt', 'en']) {
+  for (const lang of ['en', 'pt']) {
     const mdPath = resolve(ROOT, `posts/${post.slug}.${lang}.md`);
     assert(existsSync(mdPath), `Arquivo Markdown ausente: posts/${post.slug}.${lang}.md`);
     if (existsSync(mdPath)) {
@@ -123,5 +130,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `CI validation passed: ${requiredFiles.length} core files, ${localAssetRefs.length} local assets, ${ptKeys.length} i18n keys (PT/EN), ${PROJECTS.length} projects, ${POSTS.length} long-form bilingual articles with diagrams.`
+  `CI validation passed: ${requiredFiles.length} core files, ${localAssetRefs.length} local assets, ${enKeys.length} i18n keys (EN/PT), ${CERTIFICATIONS.length} certifications, ${PROJECTS.length} projects, ${POSTS.length} long-form bilingual articles.`
 );

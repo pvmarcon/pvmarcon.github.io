@@ -1,82 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" width="880" height="350" role="img" aria-label="Linux homelab Docker Compose and Spring Boot memory/ops layout">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-label="Linux homelab architecture diagram with Reverse Proxy, Spring Boot JVM container, Go/Python services, PostgreSQL, Redis, Loki and Grafana">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8799" />
+    <marker id="aw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e5e7eb" />
     </marker>
-    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950" />
+    <marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4ade80" />
     </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e39a3c" />
+    <marker id="ao" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#f59e0b" />
     </marker>
     <style>
-      .bg { fill: #090b0e; }
-      .frame { fill: none; stroke: #252b36; stroke-width: 1; stroke-dasharray: 4 4; }
-      .box { fill: #11141b; stroke: #333c4d; stroke-width: 1.25; }
-      .box-green { fill: #101613; stroke: #3fb950; stroke-width: 1.25; }
-      .box-amber { fill: #16130e; stroke: #e39a3c; stroke-width: 1.25; }
-      .title { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #e4e7ec; }
-      .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #8b95a5; }
-      .lbl { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: #9aa4b2; }
-      .zone { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #667085; }
-      .line { fill: none; stroke: #7c8799; stroke-width: 1.3; }
-      .line-green { fill: none; stroke: #3fb950; stroke-width: 1.4; }
-      .line-amber { fill: none; stroke: #e39a3c; stroke-width: 1.4; }
+      .canvas { fill: #0f1014; }
+      .zone { fill: none; stroke: #6b7280; stroke-width: 1.1; stroke-dasharray: 4 3; }
+      .svc-back { fill: #14161c; stroke: #9ca3af; stroke-width: 1.2; }
+      .svc { fill: #181b22; stroke: #e5e7eb; stroke-width: 1.4; }
+      .gw { fill: #14161c; stroke: #e5e7eb; stroke-width: 1.4; }
+      .txt { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; fill: #f3f4f6; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: #d1d5db; }
+      .sub { font-family: system-ui, -apple-system, sans-serif; font-size: 10.5px; fill: #9ca3af; }
+      .badge-txt { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; fill: #ffffff; }
+      .step-num { font-family: system-ui, sans-serif; font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+      .ln-w { fill: none; stroke: #d1d5db; stroke-width: 1.35; }
+      .ln-g { fill: none; stroke: #4ade80; stroke-width: 1.5; }
+      .ln-o { fill: none; stroke: #f59e0b; stroke-width: 1.5; }
+      .ln-dash { fill: none; stroke: #9ca3af; stroke-width: 1.2; stroke-dasharray: 3 3; }
     </style>
   </defs>
 
-  <rect class="bg" width="880" height="350" />
+  <rect class="canvas" width="960" height="445" />
 
-  <!-- Host Linux boundary -->
-  <rect class="frame" x="20" y="18" width="840" height="314" />
-  <text class="zone" x="34" y="36">linux host (systemd · cgroups v2 · docker engine · .env config)</text>
+  <!-- Top-Right Observability Cluster -->
+  <rect class="zone" x="635" y="16" width="150" height="72" rx="2" />
+  <rect class="zone" x="820" y="16" width="118" height="72" rx="2" />
 
-  <!-- Reverse Proxy / Entry -->
-  <rect class="box" x="45" y="128" width="155" height="82" />
-  <text class="title" x="60" y="155">Reverse Proxy</text>
-  <text class="sub" x="60" y="173">LAN / TLS :443</text>
-  <text class="sub" x="60" y="189">health routing</text>
+  <g transform="translate(690, 25)">
+    <rect x="0" y="12" width="4" height="20" fill="#f59e0b" />
+    <rect x="6" y="6" width="4" height="26" fill="#fbbf24" />
+    <rect x="12" y="14" width="4" height="18" fill="#ea580c" />
+    <rect x="18" y="9" width="4" height="23" fill="#f59e0b" />
+    <path d="M-2 33h28" stroke="#fbbf24" stroke-width="2" />
+  </g>
+  <text class="mono" x="654" y="77">LOKI + json-file</text>
 
-  <!-- Spring Boot Container -->
-  <rect class="box-amber" x="265" y="64" width="235" height="104" />
-  <text class="title" x="280" y="90">Spring Boot (Java 17)</text>
-  <text class="sub" x="280" y="108">mem_limit: 512m</text>
-  <text class="sub" x="280" y="124">MaxRAMPercentage=75.0</text>
-  <text class="sub" x="280" y="140">HikariCP max-pool: 10</text>
-  <text class="sub" x="280" y="156">/actuator/health</text>
+  <g transform="translate(864, 25)">
+    <circle cx="15" cy="17" r="12" fill="none" stroke="#f97316" stroke-width="3" />
+    <circle cx="15" cy="17" r="6" fill="none" stroke="#fbbf24" stroke-width="2.2" />
+    <circle cx="15" cy="17" r="2.2" fill="#f97316" />
+    <path d="M15 2v4M15 28v4M0 17h4M26 17h4M5 6l3 3M22 25l3 3M25 6l-3 3M8 25l-3 3" stroke="#f97316" stroke-width="2" stroke-linecap="round" />
+  </g>
+  <text class="mono" x="852" y="77">GRAFANA</text>
 
-  <!-- Self-hosted Go/Python services -->
-  <rect class="box-green" x="265" y="202" width="235" height="96" />
-  <text class="title" x="280" y="228">Self-Hosted Services</text>
-  <text class="sub" x="280" y="246">camd (Go · 96m)</text>
-  <text class="sub" x="280" y="262">axis (Go + SQLite WAL)</text>
-  <text class="sub" x="280" y="278">MoodleTracker (Python)</text>
+  <path class="ln-dash" d="M 820 52 L 789 52" marker-end="url(#aw)" />
+  <path class="ln-dash" d="M 710 116 L 710 92" marker-end="url(#aw)" />
 
-  <!-- Persistence -->
-  <rect class="box" x="580" y="64" width="250" height="104" />
-  <text class="title" x="595" y="90">State &amp; Volumes</text>
-  <text class="sub" x="595" y="108">PostgreSQL 16 + pgvector</text>
-  <text class="sub" x="595" y="124">Redis 7 (cache / state)</text>
-  <text class="sub" x="595" y="140">named volumes (/data)</text>
-  <text class="sub" x="595" y="156">scheduled backups</text>
+  <!-- Stick Figure Actor: Client / LAN -->
+  <g transform="translate(36, 224)" stroke="#e5e7eb" stroke-width="1.6" fill="none">
+    <circle cx="16" cy="12" r="9" />
+    <line x1="16" y1="21" x2="16" y2="52" />
+    <line x1="2" y1="32" x2="30" y2="32" />
+    <line x1="16" y1="52" x2="4" y2="72" />
+    <line x1="16" y1="52" x2="28" y2="72" />
+  </g>
+  <text class="txt" x="28" y="314">Client</text>
 
-  <!-- Observability -->
-  <rect class="box" x="580" y="202" width="250" height="96" />
-  <text class="title" x="595" y="228">Logs &amp; Telemetry</text>
-  <text class="sub" x="595" y="246">json-file (10m x 3 max)</text>
-  <text class="sub" x="595" y="262">Loki log aggregation</text>
-  <text class="sub" x="595" y="278">Grafana dashboards</text>
+  <!-- Vertical Reverse Proxy Gateway (like API Gateway in reference) -->
+  <rect class="gw" x="108" y="182" width="44" height="174" rx="8" />
+  <text class="mono" x="130" y="269" text-anchor="middle" transform="rotate(-90 130 269)">REVERSE PROXY :443</text>
+
+  <!-- Main Linux Host Dashed Boundary -->
+  <rect class="zone" x="186" y="116" width="752" height="308" rx="3" />
+  <text class="sub" x="200" y="135">Linux Host · systemd · cgroups v2 · Docker Compose · .env config</text>
+
+  <!-- Stacked Service: Spring Boot API (Java 17) -->
+  <rect class="svc-back" x="242" y="164" width="210" height="84" rx="8" />
+  <rect class="svc" x="234" y="172" width="210" height="84" rx="8" />
+  <text class="txt" x="252" y="196">spring-boot-api</text>
+  <text class="mono" x="252" y="214">mem_limit: 512m · 70% heap</text>
+  <text class="mono" x="252" y="230">HikariCP max-pool: 10</text>
+  <text class="sub" x="252" y="246">/actuator/health</text>
+  <!-- Spring + Java badges -->
+  <rect x="352" y="244" width="42" height="18" rx="4" fill="#ea580c" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="357" y="256">JDK17</text>
+  <rect x="398" y="244" width="50" height="18" rx="4" fill="#16a34a" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="404" y="256">Spring</text>
+
+  <!-- Stacked Service: Self-hosted Tools -->
+  <rect class="svc-back" x="242" y="294" width="210" height="82" rx="8" />
+  <rect class="svc" x="234" y="302" width="210" height="82" rx="8" />
+  <text class="txt" x="252" y="326">self-hosted services</text>
+  <text class="mono" x="252" y="344">camd (Go · 96m)</text>
+  <text class="mono" x="252" y="360">axis + MoodleTracker</text>
+  <rect x="372" y="372" width="32" height="18" rx="4" fill="#0284c7" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="380" y="384">GO</text>
+  <rect x="408" y="372" width="40" height="18" rx="4" fill="#0d9488" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="415" y="384">Py3</text>
+
+  <!-- PostgreSQL 16 + pgvector 3D Cylinder -->
+  <g transform="translate(566, 168)">
+    <path d="M0,11 L0,46 C0,52 42,52 42,46 L42,11 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+    <ellipse cx="21" cy="11" rx="21" ry="7.5" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.2" />
+    <text class="badge-txt" x="13" y="34">PG</text>
+    <text class="txt" x="54" y="23">PostgreSQL 16</text>
+    <text class="mono" x="54" y="39">pgvector · HNSW</text>
+    <text class="sub" x="54" y="54">volume: postgres_data</text>
+  </g>
+
+  <!-- Redis 3D Red Cubes -->
+  <g transform="translate(568, 256)">
+    <polygon points="20,24 40,32 20,40 0,32" fill="#991b1b" stroke="#f87171" stroke-width="1" />
+    <polygon points="20,14 40,22 20,30 0,22" fill="#b91c1c" stroke="#fca5a5" stroke-width="1" />
+    <polygon points="20,4 40,12 20,20 0,12" fill="#dc2626" stroke="#fecaca" stroke-width="1" />
+    <text class="txt" x="52" y="20">Redis 7</text>
+    <text class="sub" x="52" y="36">cache &amp; live state</text>
+  </g>
+
+  <!-- Named Volumes / Backup Tube -->
+  <g transform="translate(564, 336)">
+    <rect x="0" y="0" width="214" height="36" rx="18" fill="#101a13" stroke="#4ade80" stroke-width="1.5" />
+    <circle cx="18" cy="18" r="18" fill="#132217" stroke="#4ade80" stroke-width="1.5" />
+    <text class="mono" x="44" y="15">named volumes /data</text>
+    <text class="sub" x="44" y="29">systemd timer · pg_dump</text>
+  </g>
 
   <!-- Arrows -->
-  <path class="line-amber" d="M 200 155 L 235 155 L 235 116 L 263 116" marker-end="url(#arr-amber)" />
-  <path class="line-green" d="M 200 182 L 235 182 L 235 250 L 263 250" marker-end="url(#arr-green)" />
+  <path class="ln-w" d="M 74 268 L 104 268" marker-end="url(#aw)" />
 
-  <path class="line" d="M 500 116 L 578 116" marker-end="url(#arr)" />
-  <text class="lbl" x="515" y="106">JDBC / TCP</text>
+  <path class="ln-o" d="M 152 246 L 198 246 L 198 214 L 230 214" marker-end="url(#ao)" />
+  <circle cx="198" cy="214" r="9" fill="#0f1014" stroke="#f59e0b" stroke-width="1.4" />
+  <text class="step-num" x="198" y="214" fill="#f59e0b">1</text>
 
-  <path class="line" d="M 500 236 L 540 236 L 540 138 L 578 138" marker-end="url(#arr)" />
-  <path class="line" d="M 500 264 L 578 264" marker-end="url(#arr)" />
-  <text class="lbl" x="514" y="256">stdout</text>
+  <path class="ln-g" d="M 152 292 L 198 292 L 198 342 L 230 342" marker-end="url(#ag)" />
+  <circle cx="198" cy="342" r="9" fill="#0f1014" stroke="#4ade80" stroke-width="1.4" />
+  <text class="step-num" x="198" y="342" fill="#4ade80">2</text>
 
-  <path class="line" d="M 382 168 L 382 190 L 540 190 L 540 250 L 578 250" marker-end="url(#arr)" />
+  <!-- Spring -> PG & Redis -->
+  <path class="ln-o" d="M 446 204 L 560 204" marker-end="url(#ao)" />
+  <text class="mono" x="470" y="196">JDBC pool</text>
+
+  <path class="ln-w" d="M 446 226 L 510 226 L 510 278 L 562 278" marker-end="url(#aw)" />
+
+  <!-- Self-hosted -> PG & Volumes -->
+  <path class="ln-w" d="M 446 332 L 510 332 L 510 214 L 560 214" marker-end="url(#aw)" />
+  <path class="ln-g" d="M 446 354 L 560 354" marker-end="url(#ag)" />
+  <text class="mono" x="466" y="346">WAL /data</text>
 </svg>

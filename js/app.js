@@ -1,4 +1,4 @@
-import { I18N, POSTS, PROFILE, PROJECTS, STACK_LAYERS } from './data.js';
+import { CERTIFICATIONS, I18N, POSTS, PROFILE, PROJECTS, STACK_LAYERS } from './data.js';
 import { renderToolIcon } from './icons.js';
 import { renderMarkdown } from './markdown.js';
 import { TUX_ASCII_HTML } from './tux.js';
@@ -6,8 +6,12 @@ import { TUX_ASCII_HTML } from './tux.js';
 const STORAGE_LANG_KEY = 'pvmarcon_lang';
 const postCache = new Map();
 
+const DOWNLOAD_ICON_SVG = `<svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+const VERIFIED_ICON_SVG = `<svg class="cert-check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`;
+
 const state = {
-  lang: 'pt',
+  lang: 'en',
   route: 'home',
   postSlug: null,
   tagFilter: null,
@@ -16,11 +20,11 @@ const state = {
 function getInitialLang() {
   try {
     const saved = localStorage.getItem(STORAGE_LANG_KEY);
-    if (saved === 'pt' || saved === 'en') return saved;
+    if (saved === 'en' || saved === 'pt') return saved;
   } catch {
     // Ignore storage errors
   }
-  return 'pt';
+  return 'en';
 }
 
 function parseHash() {
@@ -77,6 +81,18 @@ function updateChrome() {
 
 function renderHomeView() {
   const h = I18N[state.lang].home;
+  const socialLinks = [
+    `<a href="${PROFILE.links.github}" target="_blank" rel="noopener noreferrer" class="social-link">github <span class="social-arrow">↗</span></a>`,
+    PROFILE.links.linkedin
+      ? `<a href="${PROFILE.links.linkedin}" target="_blank" rel="noopener noreferrer" class="social-link">linkedin <span class="social-arrow">↗</span></a>`
+      : null,
+    PROFILE.links.email
+      ? `<a href="${PROFILE.links.email}" class="social-link">email <span class="social-arrow">↗</span></a>`
+      : null,
+  ]
+    .filter(Boolean)
+    .join('');
+
   return `
     <section class="page-view home-view">
       <h1 class="page-title">${PROFILE.displayName}</h1>
@@ -86,6 +102,22 @@ function renderHomeView() {
           ${h.p1Prefix}<span class="inline-accent-linux">${h.p1Highlight1}</span>${h.p1Mid}<span class="inline-accent-java">${h.p1Highlight2}</span>${h.p1Mid2}<a href="${PROFILE.links.github}" target="_blank" rel="noopener noreferrer" class="editorial-link">${h.p1LinkText}</a>${h.p1Suffix}
         </p>
         <p>${h.p2}</p>
+      </div>
+
+      <div class="home-actions">
+        <div class="resume-row">
+          <a href="${PROFILE.resume.en.href}" download="${PROFILE.resume.en.filename}" class="resume-btn" id="resume-en-btn">
+            ${DOWNLOAD_ICON_SVG}
+            <span>${h.resumeEn}</span>
+          </a>
+          <a href="${PROFILE.resume.pt.href}" download="${PROFILE.resume.pt.filename}" class="resume-btn" id="resume-pt-btn">
+            ${DOWNLOAD_ICON_SVG}
+            <span>${h.resumePt}</span>
+          </a>
+        </div>
+        <div class="home-socials" aria-label="Social links">
+          ${socialLinks}
+        </div>
       </div>
 
       <figure class="home-figure">
@@ -105,6 +137,7 @@ function renderHomeView() {
 
 function renderAboutView() {
   const t = I18N[state.lang].about;
+  const edu = PROFILE.education[state.lang];
 
   const links = [
     `<a href="${PROFILE.links.github}" target="_blank" rel="noopener noreferrer" class="editorial-link">github</a>`,
@@ -114,6 +147,8 @@ function renderAboutView() {
     PROFILE.links.email
       ? `<a href="${PROFILE.links.email}" class="editorial-link">email</a>`
       : null,
+    `<a href="${PROFILE.resume.en.href}" download="${PROFILE.resume.en.filename}" class="editorial-link editorial-link--accent">${t.resumeEn}</a>`,
+    `<a href="${PROFILE.resume.pt.href}" download="${PROFILE.resume.pt.filename}" class="editorial-link editorial-link--accent">${t.resumePt}</a>`,
   ]
     .filter(Boolean)
     .join('');
@@ -141,14 +176,21 @@ function renderAboutView() {
     `;
   }).join('');
 
-  const educationBlock = PROFILE.education[state.lang]
-    ? `
-      <div class="about-topic">
-        <h2 class="about-topic-title">${t.educationTitle}</h2>
-        <p class="about-text">${PROFILE.education[state.lang]}</p>
-      </div>
+  const certsHtml = CERTIFICATIONS.map(
+    (cert) => `
+      <a href="${cert.credentialUrl}" target="_blank" rel="noopener noreferrer" class="cert-card cert-card--${cert.badge}">
+        <div class="cert-badge-box">
+          ${renderToolIcon(cert.badge)}
+        </div>
+        <div class="cert-info">
+          <span class="cert-status">${VERIFIED_ICON_SVG} ${cert.status[state.lang]}</span>
+          <h3 class="cert-title">${cert.title[state.lang]}</h3>
+          <p class="cert-issuer">${cert.issuer}</p>
+        </div>
+        <span class="cert-cta">${cert.cta[state.lang]}</span>
+      </a>
     `
-    : '';
+  ).join('');
 
   const expsHtml = PROFILE.experiences[state.lang]
     .map((exp) => {
@@ -186,11 +228,21 @@ function renderAboutView() {
         </div>
 
         <div class="about-topic">
+          <h2 class="about-topic-title">${t.educationTitle}</h2>
+          <p class="about-text">
+            ${edu.prefix}<a href="${edu.url}" target="_blank" rel="noopener noreferrer" class="editorial-link">${edu.school}</a>${edu.suffix}
+          </p>
+        </div>
+
+        <div class="about-topic">
           <h2 class="about-topic-title">${t.stackTitle}</h2>
           <div class="stack-matrix">${stackHtml}</div>
         </div>
 
-        ${educationBlock}
+        <div class="about-topic">
+          <h2 class="about-topic-title">${t.certificationsTitle}</h2>
+          <div class="cert-list">${certsHtml}</div>
+        </div>
 
         <div class="about-topic">
           <h2 class="about-topic-title">${t.expTitle}</h2>
@@ -351,7 +403,7 @@ function init() {
   const langToggle = document.getElementById('lang-toggle');
   if (langToggle) {
     langToggle.addEventListener('click', () => {
-      state.lang = state.lang === 'pt' ? 'en' : 'pt';
+      state.lang = state.lang === 'en' ? 'pt' : 'en';
       try {
         localStorage.setItem(STORAGE_LANG_KEY, state.lang);
       } catch {

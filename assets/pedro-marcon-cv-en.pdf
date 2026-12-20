@@ -1,0 +1,69 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 4013 >>
+stream
+BT /F2 20 Tf 0.08 0.09 0.11 rg 50 790 Td (PEDRO MARCON) Tj ET
+BT /F1 10.5 Tf 0.28 0.32 0.38 rg 50 770 Td (DevOps & Java Developer  |  Brazil  |  github.com/pvmarcon  |  pvmarcon.github.io) Tj ET
+BT /F2 11 Tf 0.08 0.09 0.11 rg 50 746 Td (SUMMARY) Tj ET
+0.5 w 0.82 0.84 0.87 RG 50 740 m 545 740 l S
+BT /F1 9.5 Tf 0.20 0.22 0.25 rg 50 726 Td (Developer focused on Java \(Spring Boot\) backend engineering and DevOps practices on Linux.) Tj ET
+BT /F1 9.5 Tf 0.20 0.22 0.25 rg 50 713 Td (Hands-on experience with multi-container Docker Compose stacks, CI/CD pipelines on GitHub Actions,) Tj ET
+BT /F1 9.5 Tf 0.20 0.22 0.25 rg 50 700 Td (message queues \(RabbitMQ\), Redis, PostgreSQL, and provisioned Grafana + Loki observability.) Tj ET
+BT /F2 11 Tf 0.08 0.09 0.11 rg 50 677 Td (EDUCATION) Tj ET
+0.5 w 0.82 0.84 0.87 RG 50 671 m 545 671 l S
+BT /F2 9.8 Tf 0.10 0.11 0.13 rg 50 657 Td (UNIMAR - Universidade de Marilia) Tj ET
+BT /F1 9.5 Tf 0.20 0.22 0.25 rg 50 644 Td (Systems Analysis and Development \(Analise e Desenvolvimento de Sistemas\)  |  In Progress) Tj ET
+BT /F2 11 Tf 0.08 0.09 0.11 rg 50 621 Td (TECHNICAL STACK) Tj ET
+0.5 w 0.82 0.84 0.87 RG 50 615 m 545 615 l S
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 601 Td (-  Linux & Systems: Ubuntu/Debian/Alpine, Bash, TCP/UDP networking, systemd, SSH, self-hosted homelab) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 588.5 Td (-  Java & Backend: Java 17+, Spring Boot 4, Spring MVC, Spring Data JPA, Spring Security, Maven, OpenAPI 3.1, Go, Python) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 576.0 Td (-  Containers & CI/CD: Docker \(multi-stage & FROM scratch\), Docker Compose, GitHub Actions, Git) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 563.5 Td (-  Data & Observability: PostgreSQL \(pgvector\), Redis, RabbitMQ, SQLite \(WAL\), Grafana \(IaC\), Loki) Tj ET
+BT /F2 11 Tf 0.08 0.09 0.11 rg 50 541.0 Td (FEATURED PROJECTS \(github.com/pvmarcon\)) Tj ET
+0.5 w 0.82 0.84 0.87 RG 50 535.0 m 545 535.0 l S
+BT /F2 9.8 Tf 0.10 0.11 0.13 rg 50 521.0 Td (RotaSegura  |  Docker Compose, RabbitMQ, Redis, PostgreSQL, Grafana, Loki, FastAPI) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 508.0 Td (-  Event-driven school bus tracking platform orchestrating 7 containers via Docker Compose.) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 495.5 Td (-  Local SQLite WAL outbox + durable RabbitMQ queue preventing event loss under network failures.) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 483.0 Td (-  HMAC-SHA256 QR validation, Redis anti-replay/live state, and Grafana dashboards provisioned as code.) Tj ET
+BT /F2 9.8 Tf 0.10 0.11 0.13 rg 50 465.5 Td (cam  |  Go, Docker FROM scratch, GitHub Actions, Linux UDP, Kotlin) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 452.5 Td (-  Local-only IP camera daemon compiled statically \(CGO_ENABLED=0\) into a ~10 MB FROM scratch image.) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 440.0 Td (-  Pure Go H.264 -> fMP4 muxer, LAN UDP broadcast discovery \(port 32108, network_mode: host\), zero cloud.) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 427.5 Td (-  GitHub Actions CI running go test -race, Docker build verification, and signed Android APK releases.) Tj ET
+BT /F2 9.8 Tf 0.10 0.11 0.13 rg 50 410.0 Td (cabeleleila  |  Java 17, Spring Boot 4, Spring Security, Spring Data JPA, OpenAPI 3.1, Maven) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 397.0 Td (-  Layered scheduling web system with Bean Validation, Spring Security auth, and springdoc Swagger UI.) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 384.5 Td (-  Reproducible Maven Wrapper builds with automated tests on isolated in-memory H2 databases.) Tj ET
+BT /F2 9.8 Tf 0.10 0.11 0.13 rg 50 367.0 Td (MoodleTracker & axis  |  Python 3.12, Go, PostgreSQL 16 + pgvector, SQLite WAL, Docker) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 354.0 Td (-  MoodleTracker: ingestion CLI/pipeline indexing course files into PostgreSQL 16 + pgvector \(HNSW\).) Tj ET
+BT /F1 9.3 Tf 0.20 0.22 0.25 rg 60 341.5 Td (-  axis: self-hosted study hub bundling a Go + SQLite WAL backend and React UI into one Docker image.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000354 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4521
+%%EOF

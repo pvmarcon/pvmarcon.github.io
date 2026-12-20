@@ -1,80 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" width="880" height="350" role="img" aria-label="cam Go daemon FROM scratch Docker and CI/CD architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="cam Go daemon FROM scratch Docker LAN UDP and GitHub Actions CI diagram">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8799" />
+    <marker id="aw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#e5e7eb" />
     </marker>
-    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950" />
+    <marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4ade80" />
     </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e39a3c" />
+    <marker id="ao" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#f59e0b" />
+    </marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#38bdf8" />
     </marker>
     <style>
-      .bg { fill: #090b0e; }
-      .frame { fill: none; stroke: #252b36; stroke-width: 1; stroke-dasharray: 4 4; }
-      .box { fill: #11141b; stroke: #333c4d; stroke-width: 1.25; }
-      .box-green { fill: #101613; stroke: #3fb950; stroke-width: 1.25; }
-      .box-amber { fill: #16130e; stroke: #e39a3c; stroke-width: 1.25; }
-      .title { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #e4e7ec; }
-      .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #8b95a5; }
-      .lbl { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: #9aa4b2; }
-      .zone { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #667085; }
-      .line { fill: none; stroke: #7c8799; stroke-width: 1.3; }
-      .line-green { fill: none; stroke: #3fb950; stroke-width: 1.4; }
-      .line-amber { fill: none; stroke: #e39a3c; stroke-width: 1.4; }
+      .canvas { fill: #0f1014; }
+      .zone { fill: none; stroke: #6b7280; stroke-width: 1.1; stroke-dasharray: 4 3; }
+      .svc-back { fill: #14161c; stroke: #9ca3af; stroke-width: 1.2; }
+      .svc { fill: #181b22; stroke: #e5e7eb; stroke-width: 1.4; }
+      .txt { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; fill: #f3f4f6; }
+      .mono { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; fill: #d1d5db; }
+      .sub { font-family: system-ui, -apple-system, sans-serif; font-size: 10.5px; fill: #9ca3af; }
+      .badge-txt { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; fill: #ffffff; }
+      .step-num { font-family: system-ui, sans-serif; font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+      .ln-w { fill: none; stroke: #d1d5db; stroke-width: 1.35; }
+      .ln-g { fill: none; stroke: #4ade80; stroke-width: 1.5; }
+      .ln-o { fill: none; stroke: #f59e0b; stroke-width: 1.5; }
+      .ln-c { fill: none; stroke: #38bdf8; stroke-width: 1.5; }
     </style>
   </defs>
 
-  <rect class="bg" width="880" height="350" />
+  <rect class="canvas" width="960" height="430" />
 
-  <!-- Runtime Zone -->
-  <rect class="frame" x="20" y="18" width="840" height="162" />
-  <text class="zone" x="34" y="36">local LAN runtime (zero cloud dependency)</text>
+  <!-- Scenario 1: Local LAN Runtime -->
+  <rect class="zone" x="22" y="20" width="916" height="205" rx="3" />
+  <text class="txt" x="36" y="42">Runtime · Local LAN (zero cloud dependency)</text>
 
-  <rect class="box-amber" x="40" y="66" width="180" height="84" />
-  <text class="title" x="55" y="92">V360 Pro (FH8616)</text>
-  <text class="sub" x="55" y="110">UDP broadcast :32108</text>
-  <text class="sub" x="55" y="126">H.264 + G.711A</text>
+  <!-- IP Camera Node -->
+  <g transform="translate(56, 86)">
+    <rect x="0" y="0" width="128" height="68" rx="8" fill="#1a150e" stroke="#f59e0b" stroke-width="1.5" />
+    <!-- Lens icon -->
+    <circle cx="28" cy="34" r="14" fill="#0f1014" stroke="#f59e0b" stroke-width="1.6" />
+    <circle cx="28" cy="34" r="6" fill="#f59e0b" />
+    <text class="txt" x="50" y="30">V360 Pro</text>
+    <text class="mono" x="50" y="47">FH8616</text>
+  </g>
+  <text class="mono" x="50" y="174">UDP broadcast :32108</text>
+  <text class="sub" x="62" y="190">H.264 + G.711A</text>
 
-  <rect class="box-green" x="315" y="54" width="255" height="106" />
-  <text class="title" x="330" y="79">camd (FROM scratch ~10 MB)</text>
-  <text class="sub" x="330" y="97">network_mode: host</text>
-  <text class="sub" x="330" y="113">USER 65532 · read_only: true</text>
-  <text class="sub" x="330" y="129">pure Go H.264 -&gt; fMP4 muxer</text>
-  <text class="sub" x="330" y="145">mem_limit: 96m · :47831</text>
+  <!-- Stacked Container Box: camd (FROM scratch) -->
+  <rect class="svc-back" x="358" y="68" width="246" height="104" rx="8" />
+  <rect class="svc" x="350" y="76" width="246" height="104" rx="8" />
+  <text class="txt" x="368" y="100">camd · FROM scratch (~10 MB)</text>
+  <text class="mono" x="368" y="120">network_mode: host · :47831</text>
+  <text class="mono" x="368" y="138">USER 65532 · read_only: true</text>
+  <text class="sub" x="368" y="158">Pure Go H.264 -&gt; fMP4 muxer · 96m RAM</text>
+  <!-- Go + Docker corner badges -->
+  <rect x="510" y="166" width="32" height="19" rx="4" fill="#0284c7" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="518" y="179">GO</text>
+  <rect x="546" y="166" width="54" height="19" rx="4" fill="#2563eb" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="553" y="179">Docker</text>
 
-  <rect class="box" x="665" y="66" width="175" height="84" />
-  <text class="title" x="680" y="92">Browser / Client</text>
-  <text class="sub" x="680" y="110">MSE fMP4 stream</text>
-  <text class="sub" x="680" y="126">PTZ + 2-way audio</text>
+  <!-- Stick Figure Actor: Browser / User -->
+  <g transform="translate(838, 86)" stroke="#e5e7eb" stroke-width="1.6" fill="none">
+    <circle cx="16" cy="12" r="9" />
+    <line x1="16" y1="21" x2="16" y2="52" />
+    <line x1="2" y1="32" x2="30" y2="32" />
+    <line x1="16" y1="52" x2="4" y2="72" />
+    <line x1="16" y1="52" x2="28" y2="72" />
+  </g>
+  <text class="txt" x="826" y="176">Browser</text>
+  <text class="mono" x="802" y="192">MSE fMP4 + PTZ</text>
 
-  <path class="line-amber" d="M 220 108 L 313 108" marker-end="url(#arr-amber)" marker-start="url(#arr-amber)" />
-  <text class="lbl" x="234" y="98">PPCS UDP</text>
+  <!-- Arrows Scenario 1 -->
+  <path class="ln-o" d="M 186 110 L 346 110" marker-end="url(#ao)" />
+  <path class="ln-o" d="M 346 134 L 188 134" marker-end="url(#ao)" />
+  <circle cx="266" cy="92" r="9" fill="#0f1014" stroke="#f59e0b" stroke-width="1.4" />
+  <text class="step-num" x="266" y="92" fill="#f59e0b">1</text>
+  <text class="mono" x="220" y="152">PPCS UDP LAN</text>
 
-  <path class="line-green" d="M 570 108 L 663 108" marker-end="url(#arr-green)" />
-  <text class="lbl" x="588" y="98">HTTP / WS</text>
+  <path class="ln-g" d="M 598 122 L 826 122" marker-end="url(#ag)" />
+  <circle cx="710" cy="103" r="9" fill="#0f1014" stroke="#4ade80" stroke-width="1.4" />
+  <text class="step-num" x="710" y="103" fill="#4ade80">2</text>
+  <text class="mono" x="646" y="142">HTTP / WebSocket</text>
 
-  <!-- Build / CI Zone -->
-  <rect class="frame" x="20" y="202" width="840" height="128" />
-  <text class="zone" x="34" y="220">multi-stage build &amp; github actions CI (.github/workflows/ci.yml)</text>
+  <!-- Scenario 2: GitHub Actions CI/CD -->
+  <rect class="zone" x="22" y="246" width="916" height="164" rx="3" />
+  <text class="txt" x="36" y="268">CI/CD Pipeline · GitHub Actions (.github/workflows/ci.yml)</text>
 
-  <rect class="box" x="40" y="242" width="175" height="66" />
-  <text class="title" x="55" y="268">1. go test -race</text>
-  <text class="sub" x="55" y="286">concurrency checks</text>
+  <!-- Step 1: go test -race -->
+  <rect class="svc" x="48" y="294" width="176" height="66" rx="7" />
+  <text class="mono" x="66" y="321">go test -v -race</text>
+  <text class="sub" x="66" y="340">concurrency checks</text>
+  <circle cx="62" cy="294" r="9" fill="#0f1014" stroke="#38bdf8" stroke-width="1.4" />
+  <text class="step-num" x="62" y="294" fill="#38bdf8">1</text>
 
-  <rect class="box" x="255" y="242" width="185" height="66" />
-  <text class="title" x="270" y="268">2. static build</text>
-  <text class="sub" x="270" y="286">CGO_ENABLED=0 -s -w</text>
+  <!-- Step 2: Static Build -->
+  <rect class="svc" x="274" y="294" width="184" height="66" rx="7" />
+  <text class="mono" x="290" y="321">CGO_ENABLED=0</text>
+  <text class="sub" x="290" y="340">static linux/amd64</text>
+  <circle cx="288" cy="294" r="9" fill="#0f1014" stroke="#38bdf8" stroke-width="1.4" />
+  <text class="step-num" x="288" y="294" fill="#38bdf8">2</text>
 
-  <rect class="box-green" x="480" y="242" width="165" height="66" />
-  <text class="title" x="495" y="268">3. docker build</text>
-  <text class="sub" x="495" y="286">verify FROM scratch</text>
+  <!-- Step 3: Docker Build -->
+  <rect class="svc" x="508" y="294" width="176" height="66" rx="7" />
+  <text class="mono" x="524" y="321">docker build</text>
+  <text class="sub" x="524" y="340">verify FROM scratch</text>
+  <circle cx="522" cy="294" r="9" fill="#0f1014" stroke="#4ade80" stroke-width="1.4" />
+  <text class="step-num" x="522" y="294" fill="#4ade80">3</text>
 
-  <rect class="box-amber" x="685" y="242" width="155" height="66" />
-  <text class="title" x="700" y="268">4. artifacts</text>
-  <text class="sub" x="700" y="286">camd + signed APK</text>
+  <!-- Step 4: Release Artifacts -->
+  <rect class="svc" x="734" y="294" width="180" height="66" rx="7" />
+  <text class="mono" x="750" y="321">GitHub Releases</text>
+  <text class="sub" x="750" y="340">camd + Kotlin APK</text>
+  <rect x="854" y="347" width="54" height="18" rx="4" fill="#16a34a" stroke="#0f1014" stroke-width="1.5" />
+  <text class="badge-txt" x="862" y="359">R8 1.5M</text>
+  <circle cx="748" cy="294" r="9" fill="#0f1014" stroke="#f59e0b" stroke-width="1.4" />
+  <text class="step-num" x="748" y="294" fill="#f59e0b">4</text>
 
-  <path class="line" d="M 215 275 L 253 275" marker-end="url(#arr)" />
-  <path class="line" d="M 440 275 L 478 275" marker-end="url(#arr)" />
-  <path class="line" d="M 645 275 L 683 275" marker-end="url(#arr)" />
+  <path class="ln-c" d="M 224 327 L 270 327" marker-end="url(#ac)" />
+  <path class="ln-g" d="M 458 327 L 504 327" marker-end="url(#ag)" />
+  <path class="ln-o" d="M 684 327 L 730 327" marker-end="url(#ao)" />
 </svg>
