@@ -18,7 +18,7 @@ export const PROFILE = {
     linkedin: null, // ex: 'https://linkedin.com/in/seu-perfil'
     email: null, // ex: 'mailto:seu-email@dominio.com'
   },
-  // Edite ou adicione suas experiências reais abaixo (past: true aplica riscado estilo lanjoni.dev)
+  // Edite ou adicione suas experiências reais abaixo (past: true aplica texto riscado)
   experiences: {
     pt: [
       {
@@ -249,8 +249,8 @@ export const STACK_LAYERS = [
       en: 'containers & ci/cd',
     },
     subtitle: {
-      pt: 'build reproduzível, entrega contínua e zero deploy manual',
-      en: 'reproducible builds, continuous delivery & zero manual deploys',
+      pt: 'build reproduzível, entrega contínua e automação',
+      en: 'reproducible builds, continuous delivery & automation',
     },
     items: [
       'Docker (multi-stage & FROM scratch)',
@@ -283,94 +283,6 @@ export const STACK_LAYERS = [
   },
 ];
 
-export const PIPELINE_STAGES = [
-  {
-    step: '01',
-    name: { pt: 'git push main', en: 'git push main' },
-    detail: {
-      pt: 'Dispara o workflow automaticamente em push ou PR',
-      en: 'Triggers workflow automatically on push or PR',
-    },
-    cmd: 'on: [push, pull_request]',
-  },
-  {
-    step: '02',
-    name: { pt: 'validate & test', en: 'validate & test' },
-    detail: {
-      pt: 'Checa sintaxe JS, HTML semântico, assets e paridade PT/EN',
-      en: 'Checks JS syntax, semantic HTML, assets & PT/EN parity',
-    },
-    cmd: 'node scripts/validate.mjs',
-  },
-  {
-    step: '03',
-    name: { pt: 'package artifact', en: 'package artifact' },
-    detail: {
-      pt: 'Empacota o site estático sem bloat para publicação',
-      en: 'Packages zero-bloat static site artifact for release',
-    },
-    cmd: 'actions/upload-pages-artifact@v3',
-  },
-  {
-    step: '04',
-    name: { pt: 'deploy pages', en: 'deploy pages' },
-    detail: {
-      pt: 'Publicação atômica via OIDC em pvmarcon.github.io',
-      en: 'Atomic OIDC publish to pvmarcon.github.io',
-    },
-    cmd: 'actions/deploy-pages@v4',
-  },
-];
-
-export const WORKFLOW_SNIPPET = `name: CI/CD — Validate & Deploy GitHub Pages
-
-on:
-  push:
-    branches: ["main"]
-  pull_request:
-    branches: ["main"]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Validate HTML, JS syntax, assets & i18n parity
-        run: node scripts/validate.mjs
-      - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
-      - name: Upload GitHub Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "."
-
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: validate
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4`;
-
 export const I18N = {
   pt: {
     pageTitle: 'pedro marcon — devops & java developer',
@@ -378,15 +290,13 @@ export const I18N = {
       'Portfólio de Pedro Marcon (pvmarcon) focado em DevOps, Linux, Containers, CI/CD e desenvolvimento backend em Java / Spring Boot.',
     nav: {
       home: 'home',
-      terminal: 'terminal',
       projects: 'projetos',
       stack: 'stack',
-      cicd: 'ci/cd',
       about: 'sobre',
       menuLabel: 'abrir menu',
     },
     hero: {
-      metaLine: 'brasil · devops & java/spring · deploy contínuo via github actions',
+      metaLine: 'brasil · devops · linux · java & spring boot',
       p1Prefix: 'desenvolvedor focado em ',
       p1Highlight1: 'devops',
       p1Mid: ' e ',
@@ -398,40 +308,9 @@ export const I18N = {
       linkLinkedin: 'linkedin',
       linkEmail: 'email',
       linkProjects: 'ver projetos ↓',
-      linkTerminal: 'ir para o terminal',
-    },
-    terminal: {
-      sectionLabel: '01 / ambiente interativo',
-      heading: 'terminal linux',
-      subtitle: 'explore projetos, stack e pipeline direto pela linha de comando (pressione / para focar ou clique nos atalhos).',
-      promptHint: "digite 'help'...",
-      quickLabel: 'atalhos:',
-      clearBtn: 'limpar',
-      welcomeHint: "Sessão iniciada. Digite 'help' para listar comandos ou 'neofetch' para resumo do ambiente.",
-      notFound: (cmd) => `bash: ${cmd}: comando não encontrado. Digite 'help' para ver os comandos disponíveis.`,
-      helpHeader: 'Comandos disponíveis:',
-      helpLines: [
-        ['help', 'lista os comandos disponíveis'],
-        ['neofetch', 'exibe resumo do perfil e ambiente técnico'],
-        ['ls projects', 'lista os 5 projetos selecionados do GitHub'],
-        ['cat <projeto>', 'mostra arquitetura e stack (ex: cat RotaSegura, cat cabeleleila)'],
-        ['cat stack.yml', 'imprime a matriz de ferramentas DevOps & Java'],
-        ['cat pipeline.yml', 'exibe o fluxo de CI/CD deste portfólio'],
-        ['cat about.txt', 'exibe resumo de perfil e links'],
-        ['uname -a', 'mostra assinatura do sistema'],
-        ['lang <pt|en>', 'alterna o idioma do site'],
-        ['open <projeto>', 'abre o repositório no GitHub em nova aba'],
-        ['clear', 'limpa a saída do terminal'],
-      ],
-      catUsage: 'Uso: cat <RotaSegura | cam | cabeleleila | MoodleTracker | axis | stack.yml | pipeline.yml | about.txt>',
-      catNotFound: (target) => `cat: ${target}: arquivo ou projeto não encontrado`,
-      openUsage: 'Uso: open <RotaSegura | cam | cabeleleila | MoodleTracker | axis | github>',
-      openedMsg: (name, url) => `Abrindo ${name} → ${url}`,
-      langChanged: (next) => `Idioma alterado para: ${next.toUpperCase()}`,
-      langInvalid: "Uso: lang pt | lang en",
     },
     projects: {
-      sectionLabel: '02 / curadoria github',
+      sectionLabel: '01 / curadoria github',
       heading: 'projetos em destaque',
       subtitle: 'repositórios selecionados do meu github com foco direto em infraestrutura, observabilidade, sistemas linux e desenvolvimento java.',
       filters: {
@@ -446,22 +325,12 @@ export const I18N = {
       repoLink: 'repositório ↗',
     },
     stack: {
-      sectionLabel: '03 / arquitetura & ferramentas',
+      sectionLabel: '02 / arquitetura & ferramentas',
       heading: 'stack devops & java',
       subtitle: 'tecnologias utilizadas em projetos reais, organizadas por camada de engenharia.',
     },
-    cicd: {
-      sectionLabel: '04 / entrega contínua',
-      heading: 'esteira ci/cd deste site',
-      subtitle: 'nenhum deploy manual: cada alteração na branch main passa por validação automatizada em Node.js e sobe no GitHub Pages em segundos.',
-      workflowToggleOpen: 'inspecionar .github/workflows/deploy.yml',
-      workflowToggleClose: 'ocultar deploy.yml',
-      copyBtn: 'copiar yaml',
-      copiedBtn: 'copiado ✓',
-      statusBadge: 'pipeline: github actions → pvmarcon.github.io',
-    },
     about: {
-      sectionLabel: '05 / perfil',
+      sectionLabel: '03 / perfil',
       heading: 'sobre',
       whoTitle: 'quem sou',
       whoBody:
@@ -471,11 +340,10 @@ export const I18N = {
         'atuar construindo e operando backends confiáveis em Java (Spring Boot) e ambientes Linux containerizados, reduzindo atrito entre código e produção com pipelines de CI/CD rápidas e verificáveis.',
       expTitle: 'trajetória',
       linksTitle: 'links',
-      linksHint: 'links de LinkedIn e e-mail podem ser adicionados diretamente em js/data.js.',
     },
     footer: {
-      left: 'pvmarcon · html/css/js sem bloat · estética inspirada em lanjoni.dev',
-      right: 'deploy contínuo via github actions',
+      left: 'pvmarcon · devops & java developer',
+      right: 'linux · containers · spring boot',
     },
   },
   en: {
@@ -484,15 +352,13 @@ export const I18N = {
       'Portfolio of Pedro Marcon (pvmarcon) focused on DevOps, Linux, Containers, CI/CD, and Java / Spring Boot backend engineering.',
     nav: {
       home: 'home',
-      terminal: 'terminal',
       projects: 'projects',
       stack: 'stack',
-      cicd: 'ci/cd',
       about: 'about',
       menuLabel: 'open menu',
     },
     hero: {
-      metaLine: 'brazil · devops & java/spring · continuous deployment via github actions',
+      metaLine: 'brazil · devops · linux · java & spring boot',
       p1Prefix: 'developer focused on ',
       p1Highlight1: 'devops',
       p1Mid: ' and ',
@@ -504,40 +370,9 @@ export const I18N = {
       linkLinkedin: 'linkedin',
       linkEmail: 'email',
       linkProjects: 'view projects ↓',
-      linkTerminal: 'jump to terminal',
-    },
-    terminal: {
-      sectionLabel: '01 / interactive shell',
-      heading: 'linux terminal',
-      subtitle: 'explore curated projects, stack, and pipeline from the command line (press / to focus or click a shortcut).',
-      promptHint: "type 'help'...",
-      quickLabel: 'shortcuts:',
-      clearBtn: 'clear',
-      welcomeHint: "Session started. Type 'help' to list commands or 'neofetch' for an environment summary.",
-      notFound: (cmd) => `bash: ${cmd}: command not found. Type 'help' to see available commands.`,
-      helpHeader: 'Available commands:',
-      helpLines: [
-        ['help', 'list available commands'],
-        ['neofetch', 'display profile and technical environment summary'],
-        ['ls projects', 'list the 5 curated GitHub repositories'],
-        ['cat <project>', 'inspect architecture & stack (e.g. cat RotaSegura, cat cabeleleila)'],
-        ['cat stack.yml', 'print the DevOps & Java tooling matrix'],
-        ['cat pipeline.yml', 'show this portfolio CI/CD workflow'],
-        ['cat about.txt', 'show bio summary and links'],
-        ['uname -a', 'print system signature'],
-        ['lang <pt|en>', 'switch interface language'],
-        ['open <project>', 'open the GitHub repository in a new tab'],
-        ['clear', 'clear terminal output'],
-      ],
-      catUsage: 'Usage: cat <RotaSegura | cam | cabeleleila | MoodleTracker | axis | stack.yml | pipeline.yml | about.txt>',
-      catNotFound: (target) => `cat: ${target}: no such file or project`,
-      openUsage: 'Usage: open <RotaSegura | cam | cabeleleila | MoodleTracker | axis | github>',
-      openedMsg: (name, url) => `Opening ${name} → ${url}`,
-      langChanged: (next) => `Language switched to: ${next.toUpperCase()}`,
-      langInvalid: 'Usage: lang pt | lang en',
     },
     projects: {
-      sectionLabel: '02 / github curation',
+      sectionLabel: '01 / github curation',
       heading: 'featured projects',
       subtitle: 'hand-picked repositories from my github highlighting infrastructure, observability, linux systems, and java backend engineering.',
       filters: {
@@ -552,22 +387,12 @@ export const I18N = {
       repoLink: 'repository ↗',
     },
     stack: {
-      sectionLabel: '03 / architecture & tooling',
+      sectionLabel: '02 / architecture & tooling',
       heading: 'devops & java stack',
       subtitle: 'technologies applied across real repositories, organized by engineering layer.',
     },
-    cicd: {
-      sectionLabel: '04 / continuous delivery',
-      heading: 'this site ci/cd pipeline',
-      subtitle: 'zero manual deployment: every push to main runs automated Node.js validation checks and publishes to GitHub Pages in seconds.',
-      workflowToggleOpen: 'inspect .github/workflows/deploy.yml',
-      workflowToggleClose: 'hide deploy.yml',
-      copyBtn: 'copy yaml',
-      copiedBtn: 'copied ✓',
-      statusBadge: 'pipeline: github actions → pvmarcon.github.io',
-    },
     about: {
-      sectionLabel: '05 / profile',
+      sectionLabel: '03 / profile',
       heading: 'about',
       whoTitle: 'who am i?',
       whoBody:
@@ -577,11 +402,10 @@ export const I18N = {
         'building and operating reliable Java (Spring Boot) backends and containerized Linux environments, removing friction between code and production with fast, verifiable CI/CD pipelines.',
       expTitle: 'journey',
       linksTitle: 'links',
-      linksHint: 'LinkedIn and email links can be configured directly inside js/data.js.',
     },
     footer: {
-      left: 'pvmarcon · zero-bloat html/css/js · inspired by lanjoni.dev',
-      right: 'continuous deployment via github actions',
+      left: 'pvmarcon · devops & java developer',
+      right: 'linux · containers · spring boot',
     },
   },
 };

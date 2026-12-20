@@ -1,12 +1,4 @@
-import {
-  I18N,
-  PIPELINE_STAGES,
-  PROFILE,
-  PROJECTS,
-  STACK_LAYERS,
-  WORKFLOW_SNIPPET,
-} from './data.js';
-import { createTerminal } from './terminal.js';
+import { I18N, PROFILE, PROJECTS, STACK_LAYERS } from './data.js';
 
 const STORAGE_LANG_KEY = 'pvmarcon_lang';
 
@@ -14,7 +6,6 @@ const state = {
   lang: 'pt',
   filter: 'all',
   expandedProjects: new Set(['RotaSegura', 'cabeleleila']),
-  workflowOpen: false,
 };
 
 function getInitialLang() {
@@ -80,7 +71,6 @@ function renderHero() {
       ? { href: PROFILE.links.email, label: h.linkEmail, external: false, cls: 'editorial-link editorial-link--java' }
       : null,
     { href: '#projetos', label: h.linkProjects, external: false, cls: 'editorial-link editorial-link--java' },
-    { href: '#terminal', label: h.linkTerminal, external: false, cls: 'editorial-link editorial-link--muted' },
   ].filter(Boolean);
 
   linksEl.innerHTML = linkItems
@@ -187,46 +177,6 @@ function renderStack() {
   }).join('');
 }
 
-function renderPipeline() {
-  const stagesEl = document.getElementById('pipeline-stages');
-  if (stagesEl) {
-    stagesEl.innerHTML = PIPELINE_STAGES.map(
-      (stage) => `
-      <li class="pipeline-stage">
-        <span class="stage-step">step ${stage.step}</span>
-        <h3 class="stage-name">${stage.name[state.lang]}</h3>
-        <p class="stage-detail">${stage.detail[state.lang]}</p>
-        <code class="stage-cmd">${stage.cmd}</code>
-      </li>
-    `
-    ).join('');
-  }
-
-  const toggleBtn = document.getElementById('toggle-workflow-btn');
-  const copyBtn = document.getElementById('copy-workflow-btn');
-  const viewer = document.getElementById('workflow-viewer');
-  const codeEl = document.getElementById('workflow-code-content');
-  const t = I18N[state.lang].cicd;
-
-  if (codeEl && !codeEl.textContent) {
-    codeEl.textContent = WORKFLOW_SNIPPET;
-  }
-
-  if (toggleBtn) {
-    toggleBtn.textContent = state.workflowOpen ? t.workflowToggleClose : t.workflowToggleOpen;
-    toggleBtn.setAttribute('aria-expanded', String(state.workflowOpen));
-  }
-
-  if (viewer) {
-    viewer.hidden = !state.workflowOpen;
-  }
-
-  if (copyBtn) {
-    copyBtn.hidden = !state.workflowOpen;
-    copyBtn.textContent = t.copyBtn;
-  }
-}
-
 function renderAbout() {
   const container = document.getElementById('about-topics');
   if (!container) return;
@@ -327,17 +277,13 @@ function setupScrollSpy() {
 function init() {
   state.lang = getInitialLang();
 
-  let terminalApi = null;
-
   function renderAll() {
     renderStaticTranslations();
     renderHero();
     renderFilters();
     renderProjects();
     renderStack();
-    renderPipeline();
     renderAbout();
-    if (terminalApi) terminalApi.refreshLanguage();
   }
 
   function setLang(nextLang) {
@@ -350,16 +296,6 @@ function init() {
     }
     renderAll();
   }
-
-  terminalApi = createTerminal({
-    outputEl: document.getElementById('terminal-output'),
-    inputEl: document.getElementById('terminal-input'),
-    formEl: document.getElementById('terminal-form'),
-    clearBtnEl: document.getElementById('term-clear-btn'),
-    shortcutsEl: document.getElementById('terminal-shortcuts'),
-    getLang: () => state.lang,
-    setLang,
-  });
 
   renderAll();
   setupScrollSpy();
@@ -417,41 +353,6 @@ function init() {
       renderProjects();
     });
   }
-
-  // CI/CD workflow viewer toggle & copy
-  const toggleWfBtn = document.getElementById('toggle-workflow-btn');
-  const copyWfBtn = document.getElementById('copy-workflow-btn');
-
-  if (toggleWfBtn) {
-    toggleWfBtn.addEventListener('click', () => {
-      state.workflowOpen = !state.workflowOpen;
-      renderPipeline();
-    });
-  }
-
-  if (copyWfBtn) {
-    copyWfBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(WORKFLOW_SNIPPET);
-        copyWfBtn.textContent = I18N[state.lang].cicd.copiedBtn;
-        setTimeout(() => {
-          copyWfBtn.textContent = I18N[state.lang].cicd.copyBtn;
-        }, 1800);
-      } catch {
-        // Fallback when clipboard API is unavailable
-      }
-    });
-  }
-
-  // Press '/' anywhere outside inputs to jump directly into the Linux terminal
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    event.preventDefault();
-    document.getElementById('terminal')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    terminalApi.focus();
-  });
 }
 
 document.addEventListener('DOMContentLoaded', init);

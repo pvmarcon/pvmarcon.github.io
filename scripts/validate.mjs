@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { I18N, PIPELINE_STAGES, PROJECTS, STACK_LAYERS } from '../js/data.js';
+import { I18N, PROJECTS, STACK_LAYERS } from '../js/data.js';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const errors = [];
@@ -23,7 +23,6 @@ const requiredFiles = [
   'index.html',
   'css/styles.css',
   'js/data.js',
-  'js/terminal.js',
   'js/app.js',
   'assets/favicon.svg',
   '.nojekyll',
@@ -35,7 +34,7 @@ for (const rel of requiredFiles) {
 }
 
 // 2. Validar sintaxe JavaScript dos módulos
-for (const jsFile of ['js/data.js', 'js/terminal.js', 'js/app.js']) {
+for (const jsFile of ['js/data.js', 'js/app.js']) {
   try {
     execFileSync(process.execPath, ['--check', resolve(ROOT, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -78,7 +77,7 @@ const missingInPt = enKeys.filter((k) => !ptKeys.includes(k));
 assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join(', ')}`);
 assert(missingInPt.length === 0, `Chaves ausentes em I18N.pt: ${missingInPt.join(', ')}`);
 
-// 5. Validar estrutura dos projetos, stack e pipeline
+// 5. Validar estrutura dos projetos e stack
 assert(PROJECTS.length >= 5, `Esperados pelo menos 5 projetos curados, encontrados: ${PROJECTS.length}`);
 for (const project of PROJECTS) {
   assert(project.repoUrl.startsWith('https://github.com/'), `URL inválida no projeto ${project.id}`);
@@ -91,7 +90,6 @@ for (const project of PROJECTS) {
 }
 
 assert(STACK_LAYERS.length === 4, `Esperadas 4 camadas de stack, encontradas: ${STACK_LAYERS.length}`);
-assert(PIPELINE_STAGES.length === 4, `Esperados 4 estágios de CI/CD, encontrados: ${PIPELINE_STAGES.length}`);
 
 if (errors.length > 0) {
   console.error('CI validation failed:\n' + errors.map((e) => `  - ${e}`).join('\n'));

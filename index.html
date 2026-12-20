@@ -19,6 +19,36 @@
 <body>
   <a class="skip-link" href="#home">skip to content</a>
 
+  <!-- Linux Tux ASCII art fixed in the right background margin -->
+  <div class="tux-backdrop" aria-hidden="true">
+    <pre class="tux-ascii">                 .88888888:.
+                88888888.88888.
+              .8888888888888888.
+              888888888888888888
+              88' _`88'_  `88888
+              88 88 88 88  88888
+              88_88_<span class="tux-beak">::</span>_88_:88888
+              88<span class="tux-beak">:::,::,:::::</span>8888
+              88`<span class="tux-beak">:::::::::</span>'`8888
+             .88  `<span class="tux-beak">::::</span>'    8:88.
+            8888            `8:888.
+          .8888'             `888888.
+         .8888:..  .::.  ...:'8888888:.
+        .8888.'     :'     `'::`88:88888
+       .8888        '         `.888:8888.
+      888:8         .           888:88888
+    .888:88        .:           888:88888:
+    8888888.       ::           88:888888
+    `.::.888.      ::          .88888888
+   .<span class="tux-feet">::::::</span>.888.    ::         <span class="tux-feet">:::</span>`8888'<span class="tux-feet">.:.</span>
+  <span class="tux-feet">::::::::::</span>.888   '         .<span class="tux-feet">::::::::::::</span>
+  <span class="tux-feet">::::::::::::</span>.8    '      .:8<span class="tux-feet">::::::::::::</span>.
+ .<span class="tux-feet">::::::::::::::</span>.        .:888<span class="tux-feet">:::::::::::::</span>
+ <span class="tux-feet">:::::::::::::::</span>88:.__..:88888<span class="tux-feet">:::::::::::</span>'
+  `'.<span class="tux-feet">:::::::::::</span>88888888888.88<span class="tux-feet">:::::::::</span>'
+        `'<span class="tux-feet">:::</span>_:' -- '' -'-' `':_<span class="tux-feet">::::</span>'`</pre>
+  </div>
+
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="#home" class="brand" id="brand-link" aria-label="pvmarcon home">
@@ -27,10 +57,8 @@
 
       <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
         <a href="#home" class="nav-link is-active" data-i18n="nav.home" data-section="home">home</a>
-        <a href="#terminal" class="nav-link" data-i18n="nav.terminal" data-section="terminal">terminal</a>
         <a href="#projetos" class="nav-link" data-i18n="nav.projects" data-section="projetos">projetos</a>
         <a href="#stack" class="nav-link" data-i18n="nav.stack" data-section="stack">stack</a>
-        <a href="#cicd" class="nav-link" data-i18n="nav.cicd" data-section="cicd">ci/cd</a>
         <a href="#sobre" class="nav-link" data-i18n="nav.about" data-section="sobre">sobre</a>
       </nav>
 
@@ -51,10 +79,8 @@
 
     <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Menu mobile">
       <a href="#home" class="mobile-nav-link" data-i18n="nav.home">home</a>
-      <a href="#terminal" class="mobile-nav-link" data-i18n="nav.terminal">terminal</a>
       <a href="#projetos" class="mobile-nav-link" data-i18n="nav.projects">projetos</a>
       <a href="#stack" class="mobile-nav-link" data-i18n="nav.stack">stack</a>
-      <a href="#cicd" class="mobile-nav-link" data-i18n="nav.cicd">ci/cd</a>
       <a href="#sobre" class="mobile-nav-link" data-i18n="nav.about">sobre</a>
     </nav>
   </header>
@@ -63,7 +89,7 @@
     <!-- HERO -->
     <section id="home" class="section hero-section">
       <p class="meta-line" id="hero-meta-line" data-i18n="hero.metaLine">
-        brasil · devops &amp; java/spring · deploy contínuo via github actions
+        brasil · devops · linux · java &amp; spring boot
       </p>
 
       <h1 class="hero-title" id="hero-title">pedro marcon</h1>
@@ -76,62 +102,10 @@
       <div class="hero-links" id="hero-links" aria-label="Links rápidos"></div>
     </section>
 
-    <!-- INTERACTIVE LINUX TERMINAL -->
-    <section id="terminal" class="section terminal-section">
-      <div class="section-header">
-        <span class="section-label" data-i18n="terminal.sectionLabel">01 / ambiente interativo</span>
-        <h2 class="section-title" data-i18n="terminal.heading">terminal linux</h2>
-        <p class="section-subtitle" data-i18n="terminal.subtitle"></p>
-      </div>
-
-      <div class="terminal-window" id="terminal-window">
-        <div class="terminal-bar">
-          <div class="terminal-bar-left">
-            <span class="term-indicator" aria-hidden="true"></span>
-            <span class="term-title">pvmarcon@linux: ~/portfolio — bash</span>
-          </div>
-          <div class="terminal-bar-right">
-            <span class="term-meta">tty1 · utf-8</span>
-            <button type="button" class="term-clear-btn" id="term-clear-btn" data-i18n="terminal.clearBtn">limpar</button>
-          </div>
-        </div>
-
-        <div class="terminal-body" id="terminal-output" role="log" aria-live="polite" tabindex="0"></div>
-
-        <form class="terminal-input-row" id="terminal-form" autocomplete="off">
-          <label for="terminal-input" class="terminal-prompt" aria-hidden="true">
-            <span class="prompt-user">pvmarcon@linux</span>:<span class="prompt-path">~</span>$
-          </label>
-          <input
-            type="text"
-            id="terminal-input"
-            class="terminal-input"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            aria-label="Comando do terminal Linux"
-          />
-        </form>
-
-        <div class="terminal-shortcuts" id="terminal-shortcuts">
-          <span class="shortcuts-label" data-i18n="terminal.quickLabel">atalhos:</span>
-          <div class="shortcuts-list">
-            <button type="button" class="cmd-chip" data-cmd="neofetch">neofetch</button>
-            <button type="button" class="cmd-chip" data-cmd="ls projects">ls projects</button>
-            <button type="button" class="cmd-chip" data-cmd="cat RotaSegura">cat RotaSegura</button>
-            <button type="button" class="cmd-chip" data-cmd="cat cabeleleila">cat cabeleleila</button>
-            <button type="button" class="cmd-chip" data-cmd="cat stack.yml">cat stack.yml</button>
-            <button type="button" class="cmd-chip" data-cmd="cat pipeline.yml">cat pipeline.yml</button>
-            <button type="button" class="cmd-chip" data-cmd="help">help</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- CURATED PROJECTS -->
     <section id="projetos" class="section projects-section">
       <div class="section-header">
-        <span class="section-label" data-i18n="projects.sectionLabel">02 / curadoria github</span>
+        <span class="section-label" data-i18n="projects.sectionLabel">01 / curadoria github</span>
         <h2 class="section-title" data-i18n="projects.heading">projetos em destaque</h2>
         <p class="section-subtitle" data-i18n="projects.subtitle"></p>
       </div>
@@ -144,7 +118,7 @@
     <!-- DEVOPS & JAVA STACK -->
     <section id="stack" class="section stack-section">
       <div class="section-header">
-        <span class="section-label" data-i18n="stack.sectionLabel">03 / arquitetura &amp; ferramentas</span>
+        <span class="section-label" data-i18n="stack.sectionLabel">02 / arquitetura &amp; ferramentas</span>
         <h2 class="section-title" data-i18n="stack.heading">stack devops &amp; java</h2>
         <p class="section-subtitle" data-i18n="stack.subtitle"></p>
       </div>
@@ -152,39 +126,10 @@
       <div class="stack-matrix" id="stack-matrix"></div>
     </section>
 
-    <!-- CI/CD PIPELINE -->
-    <section id="cicd" class="section cicd-section">
-      <div class="section-header">
-        <span class="section-label" data-i18n="cicd.sectionLabel">04 / entrega contínua</span>
-        <h2 class="section-title" data-i18n="cicd.heading">esteira ci/cd deste site</h2>
-        <p class="section-subtitle" data-i18n="cicd.subtitle"></p>
-      </div>
-
-      <div class="pipeline-panel">
-        <div class="pipeline-header">
-          <span class="pipeline-status" data-i18n="cicd.statusBadge">pipeline: github actions → pvmarcon.github.io</span>
-          <span class="pipeline-runtime">ubuntu-latest · node 22 · ~20s</span>
-        </div>
-
-        <ol class="pipeline-stages" id="pipeline-stages"></ol>
-
-        <div class="pipeline-actions">
-          <button type="button" class="text-action-btn" id="toggle-workflow-btn" aria-expanded="false" aria-controls="workflow-viewer">
-            inspecionar .github/workflows/deploy.yml
-          </button>
-          <button type="button" class="text-action-btn" id="copy-workflow-btn" hidden>
-            copiar yaml
-          </button>
-        </div>
-
-        <pre class="workflow-code" id="workflow-viewer" hidden><code id="workflow-code-content"></code></pre>
-      </div>
-    </section>
-
     <!-- ABOUT -->
     <section id="sobre" class="section about-section">
       <div class="section-header">
-        <span class="section-label" data-i18n="about.sectionLabel">05 / perfil</span>
+        <span class="section-label" data-i18n="about.sectionLabel">03 / perfil</span>
         <h2 class="section-title" data-i18n="about.heading">sobre</h2>
       </div>
 
@@ -194,8 +139,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p data-i18n="footer.left">pvmarcon · html/css/js sem bloat · estética inspirada em lanjoni.dev</p>
-      <p class="footer-right" data-i18n="footer.right">deploy contínuo via github actions</p>
+      <p data-i18n="footer.left">pvmarcon · devops &amp; java developer</p>
+      <p class="footer-right" data-i18n="footer.right">linux · containers · spring boot</p>
     </div>
   </footer>
 
