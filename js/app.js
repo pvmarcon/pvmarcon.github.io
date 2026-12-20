@@ -4,6 +4,7 @@ import { renderMarkdown } from './markdown.js';
 import { TUX_ASCII_HTML } from './tux.js';
 
 const STORAGE_LANG_KEY = 'pvmarcon_lang';
+const STORAGE_THEME_KEY = 'pvmarcon_theme';
 const postCache = new Map();
 
 const DOWNLOAD_ICON_SVG = `<svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
@@ -12,6 +13,7 @@ const VERIFIED_ICON_SVG = `<svg class="cert-check-icon" viewBox="0 0 24 24" widt
 
 const state = {
   lang: 'en',
+  theme: 'dark',
   route: 'home',
   postSlug: null,
   tagFilter: null,
@@ -25,6 +27,29 @@ function getInitialLang() {
     // Ignore storage errors
   }
   return 'en';
+}
+
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(STORAGE_THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'dark';
+}
+
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000');
+  }
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(theme === 'light'));
+  }
 }
 
 function parseHash() {
@@ -388,6 +413,7 @@ function renderCurrentRoute(scrollTop = false) {
 
 function init() {
   state.lang = getInitialLang();
+  applyTheme(getInitialTheme());
 
   const tuxEl = document.getElementById('tux-ascii');
   if (tuxEl) {
@@ -417,6 +443,19 @@ function init() {
         // Ignore storage errors
       }
       renderCurrentRoute(false);
+    });
+  }
+
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem(STORAGE_THEME_KEY, nextTheme);
+      } catch {
+        // Ignore storage errors
+      }
     });
   }
 
