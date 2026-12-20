@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pedro marcon — devops &amp; java developer</title>
-  <meta name="description" content="Portfólio e notas técnicas de Pedro Marcon (pvmarcon) sobre DevOps, Linux, Java / Spring Boot, arquitetura de software e homelab." />
-  <meta name="theme-color" content="#050607" />
-  <meta property="og:title" content="pedro marcon — devops &amp; java developer" />
+  <title>pedro marcon</title>
+  <meta name="description" content="Portfólio e textos técnicos de Pedro Marcon (pvmarcon) sobre DevOps, Linux, Java / Spring Boot, arquitetura de software e homelab." />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:title" content="pedro marcon" />
   <meta property="og:description" content="DevOps, Linux, Java / Spring Boot, arquitetura de software e homelab." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pvmarcon.github.io/" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -26,9 +26,13 @@
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#/" class="brand" id="brand-link" aria-label="pvmarcon home">
-        <span class="brand-user">pvmarcon</span><span class="brand-sep">@</span><span class="brand-host">linux</span><span class="brand-prompt">:~$</span>
-      </a>
+      <div class="header-start">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="abrir menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
 
       <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
         <a href="#/" class="nav-link is-active" data-route="home">home</a>
@@ -41,12 +45,6 @@
           <span class="lang-opt" data-lang-opt="pt">pt</span>
           <span class="lang-divider">/</span>
           <span class="lang-opt" data-lang-opt="en">en</span>
-        </button>
-
-        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="abrir menu">
-          <span></span>
-          <span></span>
-          <span></span>
         </button>
       </div>
     </div>
@@ -66,8 +64,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p data-i18n="footer.left">pvmarcon · devops &amp; java developer</p>
-      <p class="footer-right" data-i18n="footer.right">linux · containers · spring boot</p>
+      <p>copyleft 2026 - none right reserved by pedro marcon</p>
     </div>
   </footer>
 

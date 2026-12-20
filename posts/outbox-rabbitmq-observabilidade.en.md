@@ -1,31 +1,39 @@
-In field-oriented distributed systems, the network is unreliable — and the primary relational database rarely belongs on the synchronous critical path of an HTTP request.
+In [RotaSegura](https://github.com/pvmarcon/RotaSegura), the bus monitor scans each student's QR badge and sends `POST /api/v1/validar-qr`. If PostgreSQL or RabbitMQ is unreachable at that moment, the request cannot fail and force the monitor to rescan students.
 
-In [RotaSegura](https://github.com/pvmarcon/RotaSegura), the core invariant was straightforward to state and strict to enforce: **no student boarding event may ever be lost**, even if the broker or database experiences transient failures.
+To avoid that coupling, the API never writes directly to PostgreSQL during the HTTP request.
 
-## Decoupling writes with a local Outbox + RabbitMQ
+## How the outbox flow works
 
-Rather than tying the QR scan endpoint directly to PostgreSQL writes, the workflow is split into clear stages:
+When a scan hits the FastAPI backend:
 
-1. The API validates the **HMAC-SHA256** badge signature and performs anti-replay checks in **Redis**.
-2. The event is persisted immediately to a local **SQLite Outbox** stored on a shared volume.
-3. A dedicated worker reads `pending` batches, publishes them to the durable `student_events` **RabbitMQ** queue with publisher confirms, and consumes the queue to persist history in **PostgreSQL** and refresh live state.
+1. The `HMAC-SHA256` signature on the token is verified.
+2. Redis runs `SET qr_scan:{hash} NX EX 120` to prevent duplicate scans in a short window.
+3. Live trip state (`live:trip:{trip}:boarded`) is updated in Redis so the parent view picks it up on the next poll.
+4. The event is inserted into a local SQLite database (`offline_events.db`) stored in a shared Docker volume with status `pending`.
 
-> A practical rule for resilient backends: keep the synchronous request path minimal and delegate heavy convergence to idempotent workers.
+At that point, the HTTP response returns to the scanner.
 
-## Observability provisioned as code
+In parallel, the `bus_worker` container polls `pending` rows, marks them `processing`, publishes to the durable `student_events` RabbitMQ queue with publisher confirms, and updates the row to `sent` (or `failed`). The worker also consumes the queue and writes the final row into PostgreSQL.
 
-Running containers without visibility into queue depth, errors, or centralized logs means flying blind. The project's `docker-compose.yml` brings up **7 coordinated services** out of the box:
+## Containers in `docker-compose.yml`
 
-| Service | Architectural role |
-|---|---|
-| `bus_app` & `bus_worker` | FastAPI backend and async outbox worker |
-| `bus_rabbitmq` | Durable `student_events` message queue |
-| `bus_redis` | Live bus state and QR anti-replay |
-| `bus_postgres` | Core entities and historical events |
-| `bus_grafana` & `bus_loki` | YAML-provisioned dashboards and log aggregation |
+All 7 containers run on the same Compose network:
+
+| Container | Image | Port | Role |
+|---|---|---|---|
+| `bus_app` | `python:3.12-slim` | `8000` | FastAPI backend and Jinja2 templates |
+| `bus_worker` | `python:3.12-slim` | - | Drains SQLite outbox and consumes RabbitMQ |
+| `bus_postgres` | `postgres:15-alpine` | `5433` | Core catalog and event history |
+| `bus_rabbitmq` | `rabbitmq:3-management` | `5672`, `15672` | Durable `student_events` queue |
+| `bus_redis` | `redis:7-alpine` | `6379` | Live state and anti-replay |
+| `bus_grafana` | `grafana/grafana` | `3000` | SQL dashboards over event history |
+| `bus_loki` | `grafana/loki` | `3100` | Container log aggregation |
+
+## Provisioning Grafana without manual UI setup
+
+Rather than recreating datasources and dashboards every time volumes are wiped, `application/grafana/provisioning/` is bind-mounted into `/etc/grafana/provisioning/`:
 
 ```yaml
-# Declarative Grafana provisioning eliminates manual setup across environments
 providers:
   - name: default
     type: file
@@ -33,6 +41,8 @@ providers:
       path: /etc/grafana/provisioning/dashboards
 ```
 
-## Key takeaway
+`datasources/postgres.yml` points straight to `postgres:5432`, and the dashboard JSON is loaded on first boot.
 
-Combining **software architecture fundamentals** (Outbox, idempotency, state separation) with **DevOps discipline** (reproducible Docker Compose stacks and observability-as-code) turns a local build into a production-minded system.
+## Trade-off to keep in mind
+
+Sharing a SQLite file through a Docker volume works well when API and worker run on the same Linux host. Scaling the API horizontally across separate machines would require either a sidecar worker per host or moving the local buffer per node.

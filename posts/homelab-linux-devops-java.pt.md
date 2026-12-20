@@ -1,20 +1,35 @@
-Ler sobre redes, containers, volumes e monitoramento ajuda — mas nada substitui subir serviços reais em uma máquina Linux própria, quebrar a configuração às 23h e investigar logs até tudo voltar a ficar de pé.
+Subir um projeto localmente com `mvn spring-boot:run` e encerrar com `Ctrl+C` esconde quase tudo o que dá problema quando o código fica rodando dias seguidos em um servidor Linux.
 
-## O homelab como laboratório de arquitetura
+Manter um homelab simples em casa (uma máquina Linux com Docker Compose, volumes e logs) obriga a lidar com detalhes que normalmente ficam só no papel.
 
-Manter serviços self-hosted em casa muda a forma como você escreve código backend, inclusive em **Java e Spring Boot**:
+## Memória da JVM dentro de container
 
-- **Configuração externa vira hábito:** variáveis de ambiente, perfis de execução e segredos fora do repositório deixam de ser teoria.
-- **Limites de recursos importam:** rodar containers lado a lado ensina a respeitar memória (heap da JVM, conexões de pool no PostgreSQL, políticas de restart).
-- **Observabilidade ganha propósito:** logs estruturados, dashboards no Grafana e métricas de saúde deixam de ser enfeite quando você realmente depende deles para diagnosticar um serviço.
+Java em container sem limite explícito no Compose costuma surpreender quando você roda vários serviços na mesma máquina. Definir `mem_limit` no container junto com `JAVA_TOOL_OPTIONS` evita que a JVM dispute RAM com PostgreSQL e Redis:
 
-## Meu checklist mínimo para qualquer serviço self-hosted
+```yaml
+services:
+  api:
+    image: my-spring-app:latest
+    mem_limit: 512m
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
+      SPRING_PROFILES_ACTIVE: prod
+```
 
-Antes de considerar um projeto pronto para rodar no meu ambiente Linux, tento responder quatro perguntas:
+A partir do Java 17, a JVM respeita os cgroups do container por padrão, mas ajustar `MaxRAMPercentage` e tamanho de pool do HikariCP faz diferença imediata em máquinas com 4 GB ou 8 GB de RAM.
 
-1. Sobe com um único `docker compose up -d` sem passos manuais ocultos?
-2. Os dados persistentes estão isolados em volumes claros e fáceis de fazer backup?
-3. Existe uma forma óbvia de ver logs e saber se o serviço está saudável?
-4. O build e os testes rodam automaticamente em CI sem depender da minha máquina local?
+## Configuração fora da imagem
 
-> Um bom homelab não precisa de um rack caro — um único nó Linux bem organizado já ensina mais sobre operação do que dezenas de slides.
+Quando você precisa atualizar uma porta, credencial de banco ou URL interna no homelab, reconstruir a imagem Docker por causa de um `application.properties` fixo irrita rápido.
+
+Passar tudo por `.env` + variáveis de ambiente (`SPRING_DATASOURCE_URL`, `MT_MOODLE_BASE_URL`, `CAM_ADDR`) permite manter a mesma imagem entre dev e servidor e versionar apenas um `.env.example`.
+
+## Persistência, logs e reinício
+
+Três pontos que sempre checo antes de deixar qualquer serviço ligado 24/7:
+
+- volumes nomeados para banco e uploads (`/data`, `/var/lib/postgresql/data`) para poder rodar `docker compose down && docker compose up -d` sem perder estado
+- política `restart: unless-stopped` combinada com rotação de log no driver `json-file` (`max-size: "10m"`, `max-file: "3"`) para o disco não encher silenciosamente
+- um `healthcheck` real ou endpoint simples que diga se o processo não só abriu a porta, mas respondeu sem travar
+
+Nada disso exige cluster Kubernetes. Um único servidor Linux já ensina boa parte da rotina real de operação.

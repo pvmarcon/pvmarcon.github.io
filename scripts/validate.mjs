@@ -7,7 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { I18N, POSTS, PRINCIPLES, PROJECTS, STACK_LAYERS } from '../js/data.js';
+import { I18N, POSTS, PROJECTS, STACK_LAYERS } from '../js/data.js';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const errors = [];
@@ -23,10 +23,12 @@ const requiredFiles = [
   'index.html',
   'css/styles.css',
   'js/data.js',
+  'js/icons.js',
   'js/markdown.js',
   'js/tux.js',
   'js/app.js',
   'assets/favicon.svg',
+  'assets/home-etching.jpg',
   '.nojekyll',
   '.github/workflows/deploy.yml',
 ];
@@ -36,7 +38,7 @@ for (const rel of requiredFiles) {
 }
 
 // 2. Validar sintaxe JavaScript dos módulos
-for (const jsFile of ['js/data.js', 'js/markdown.js', 'js/tux.js', 'js/app.js']) {
+for (const jsFile of ['js/data.js', 'js/icons.js', 'js/markdown.js', 'js/tux.js', 'js/app.js']) {
   try {
     execFileSync(process.execPath, ['--check', resolve(ROOT, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -79,7 +81,7 @@ const missingInPt = enKeys.filter((k) => !ptKeys.includes(k));
 assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join(', ')}`);
 assert(missingInPt.length === 0, `Chaves ausentes em I18N.pt: ${missingInPt.join(', ')}`);
 
-// 5. Validar estrutura de projetos, princípios, stack e artigos Markdown
+// 5. Validar estrutura de projetos, stack com ícones e artigos Markdown
 assert(PROJECTS.length >= 5, `Esperados pelo menos 5 projetos curados, encontrados: ${PROJECTS.length}`);
 for (const project of PROJECTS) {
   assert(project.repoUrl.startsWith('https://github.com/'), `URL inválida no projeto ${project.id}`);
@@ -91,10 +93,15 @@ for (const project of PROJECTS) {
   );
 }
 
-assert(PRINCIPLES.pt.length === PRINCIPLES.en.length && PRINCIPLES.pt.length >= 4, 'Princípios de engenharia incompletos');
 assert(STACK_LAYERS.length === 4, `Esperadas 4 camadas de stack, encontradas: ${STACK_LAYERS.length}`);
-assert(POSTS.length >= 1, 'Esperado pelo menos 1 artigo em POSTS');
+for (const layer of STACK_LAYERS) {
+  assert(layer.items.length > 0, `Camada de stack vazia: ${layer.key}`);
+  for (const item of layer.items) {
+    assert(item.name && item.icon, `Item de stack sem nome ou ícone em ${layer.key}`);
+  }
+}
 
+assert(POSTS.length >= 1, 'Esperado pelo menos 1 artigo em POSTS');
 for (const post of POSTS) {
   assert(post.title.pt && post.title.en, `Título bilíngue ausente no post ${post.slug}`);
   assert(post.summary.pt && post.summary.en, `Resumo bilíngue ausente no post ${post.slug}`);

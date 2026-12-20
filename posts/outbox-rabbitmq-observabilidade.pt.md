@@ -1,31 +1,39 @@
-Em sistemas distribuídos voltados para operação em campo, a rede não é confiável — e o banco principal nem sempre precisa estar no caminho crítico da requisição HTTP.
+No [RotaSegura](https://github.com/pvmarcon/RotaSegura), o monitor dentro do ônibus lê o crachá QR de cada aluno e envia um `POST /api/v1/validar-qr`. Se o PostgreSQL ou o RabbitMQ estiverem indisponíveis naquele segundo, a leitura não pode retornar erro e obrigar o monitor a escanear de novo.
 
-No [RotaSegura](https://github.com/pvmarcon/RotaSegura), o requisito central era simples de enunciar e exigente de garantir: **nenhum embarque ou desembarque de aluno pode se perder**, mesmo sob instabilidade entre a API, a fila e o banco relacional.
+Para evitar esse acoplamento, a API não grava diretamente no banco principal durante o request HTTP.
 
-## O fluxo com Outbox local + RabbitMQ
+## Como funciona o fluxo da outbox
 
-Em vez de acoplar a resposta HTTP da leitura de crachá QR diretamente à escrita no PostgreSQL, o fluxo foi quebrado em etapas desacopladas:
+Quando o QR chega na API FastAPI:
 
-1. A API valida a assinatura **HMAC-SHA256** do crachá e verifica anti-replay no **Redis**.
-2. O evento é gravado imediatamente em uma tabela **Outbox local (SQLite)** em volume compartilhado.
-3. Um worker dedicado lê lotes `pending`, publica na fila durável `student_events` do **RabbitMQ** com confirmação e consome a fila para persistir no **PostgreSQL** e atualizar o cache ao vivo.
+1. A assinatura `HMAC-SHA256` do token é validada.
+2. O Redis executa `SET qr_scan:{hash} NX EX 120` para bloquear leitura duplicada do mesmo crachá em sequência.
+3. O estado ao vivo da viagem (`live:trip:{trip}:boarded`) é atualizado no Redis para o painel dos pais enxergar o embarque no próximo polling.
+4. O evento é gravado em um arquivo SQLite local (`offline_events.db`) montado em volume Docker compartilhado com o worker, com status `pending`.
 
-> A regra de ouro de sistemas resilientes: responda rápido usando o mínimo de dependências síncronas e deixe a convergência pesada para workers idempotentes.
+Com isso, a resposta HTTP já volta para o scanner.
 
-## Observabilidade provisionada como código
+A partir daí, o container `bus_worker` lê os registros `pending`, muda o estado para `processing`, publica na fila durável `student_events` do RabbitMQ com confirmação de entrega e marca como `sent` (ou `failed` se estourar tentativa). O mesmo worker consome a fila e persiste a linha definitiva na tabela `student_events` do PostgreSQL.
 
-Subir serviços sem enxergar latência, fila acumulada ou logs centralizados é operar no escuro. No `docker-compose.yml`, os **7 containers** já sobem integrados:
+## Containers no `docker-compose.yml`
 
-| Serviço | Papel na arquitetura |
-|---|---|
-| `bus_app` & `bus_worker` | API FastAPI e consumidor assíncrono da outbox |
-| `bus_rabbitmq` | Fila durável `student_events` |
-| `bus_redis` | Estado em tempo real e anti-replay |
-| `bus_postgres` | Cadastro e histórico consolidado |
-| `bus_grafana` & `bus_loki` | Dashboards provisionados via YAML e agregação de logs |
+Todos os serviços sobem juntos na mesma rede interna do Compose:
+
+| Container | Imagem | Porta | Função |
+|---|---|---|---|
+| `bus_app` | `python:3.12-slim` | `8000` | API FastAPI e páginas Jinja2 |
+| `bus_worker` | `python:3.12-slim` | - | Lê a outbox SQLite, publica e consome RabbitMQ |
+| `bus_postgres` | `postgres:15-alpine` | `5433` | Cadastro e histórico de eventos |
+| `bus_rabbitmq` | `rabbitmq:3-management` | `5672`, `15672` | Fila durável `student_events` |
+| `bus_redis` | `redis:7-alpine` | `6379` | Estado ao vivo e anti-replay |
+| `bus_grafana` | `grafana/grafana` | `3000` | Dashboards SQL sobre o histórico |
+| `bus_loki` | `grafana/loki` | `3100` | Agregação de logs dos containers |
+
+## Provisionamento do Grafana sem clicar na UI
+
+Em vez de criar datasource e painel manualmente toda vez que o volume é recriado, a pasta `application/grafana/provisioning/` é montada direto em `/etc/grafana/provisioning/`:
 
 ```yaml
-# Provisionamento declarativo no Grafana evita configuração manual em cada ambiente
 providers:
   - name: default
     type: file
@@ -33,6 +41,8 @@ providers:
       path: /etc/grafana/provisioning/dashboards
 ```
 
-## O que levo desse desenho
+O arquivo `datasources/postgres.yml` aponta direto para o serviço `postgres:5432`, e o JSON do dashboard sobe carregado assim que o container inicia.
 
-Misturar **padrões clássicos de arquitetura de software** (Outbox, idempotência, cache write-through) com **práticas de DevOps** (Docker Compose reproduzível e observabilidade como código) transforma um protótipo local em um sistema muito mais próximo do mundo real.
+## Limitação prática
+
+Esse formato de outbox via volume compartilhado funciona bem com API e worker no mesmo host Docker. Se a API escalasse para múltiplos nós em máquinas diferentes, o SQLite local precisaria virar um banco embarcado por instância com worker sidecar ou um buffer dedicado por nó.

@@ -1,4 +1,5 @@
-import { I18N, POSTS, PRINCIPLES, PROFILE, PROJECTS, STACK_LAYERS } from './data.js';
+import { I18N, POSTS, PROFILE, PROJECTS, STACK_LAYERS } from './data.js';
+import { renderToolIcon } from './icons.js';
 import { renderMarkdown } from './markdown.js';
 import { TUX_ASCII_HTML } from './tux.js';
 
@@ -42,17 +43,12 @@ function parseHash() {
   return { route: 'home', postSlug: null };
 }
 
-function resolveKey(obj, path) {
-  return path.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), obj);
-}
-
 function updateChrome() {
   const dict = I18N[state.lang];
   document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en';
 
   const activeNavRoute = state.route === 'post' ? 'writing' : state.route;
 
-  // Dynamic document title per view
   if (state.route === 'about') {
     document.title = `${dict.about.title} — ${PROFILE.displayName}`;
   } else if (state.route === 'writing') {
@@ -68,12 +64,6 @@ function updateChrome() {
 
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute('content', dict.metaDescription);
-
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    const value = resolveKey(dict, key);
-    if (typeof value === 'string') el.textContent = value;
-  });
 
   document.querySelectorAll('.nav-link, .mobile-nav-link').forEach((link) => {
     link.classList.toggle('is-active', link.getAttribute('data-route') === activeNavRoute);
@@ -100,11 +90,17 @@ function renderHomeView() {
         <p>${h.p2}</p>
       </div>
 
-      <div class="home-links" aria-label="Links rápidos">
-        <a href="#/about" class="editorial-link">${h.linkAbout}</a>
-        <a href="#/writing" class="editorial-link editorial-link--java">${h.linkWriting}</a>
-        <a href="${PROFILE.links.github}" target="_blank" rel="noopener noreferrer" class="editorial-link editorial-link--muted">${h.linkGithub}</a>
-      </div>
+      <figure class="home-figure">
+        <img
+          src="./assets/home-etching.jpg"
+          alt="${h.artAlt}"
+          class="home-artwork"
+          width="1280"
+          height="705"
+          decoding="async"
+        />
+        <figcaption class="home-figcaption">${h.artCaption}</figcaption>
+      </figure>
     </section>
   `;
 }
@@ -178,29 +174,23 @@ function renderAboutView() {
     .filter(Boolean)
     .join('');
 
-  const principlesHtml = PRINCIPLES[state.lang]
-    .map(
-      (item, idx) => `
-      <li class="principle-item">
-        <span class="principle-index">0${idx + 1}</span>
-        <div>
-          <h3 class="principle-title">${item.title}</h3>
-          <p class="principle-body">${item.body}</p>
-        </div>
-      </li>
-    `
-    )
-    .join('');
-
   const stackHtml = STACK_LAYERS.map((layer) => {
     const accentCls = layer.accent === 'java' ? 'stack-layer--java' : 'stack-layer--linux';
-    const itemsHtml = layer.items.map((item) => `<span class="stack-item">${item}</span>`).join('');
+    const itemsHtml = layer.items
+      .map(
+        (item) => `
+        <span class="stack-item stack-item--${item.tone}">
+          ${renderToolIcon(item.icon)}
+          <span>${item.name}</span>
+        </span>
+      `
+      )
+      .join('');
     return `
       <div class="stack-layer ${accentCls}">
         <div class="stack-layer-meta">
           <span class="stack-layer-index">${layer.index} / ${layer.key}</span>
           <h3 class="stack-layer-title">${layer.title[state.lang]}</h3>
-          <p class="stack-layer-sub">${layer.subtitle[state.lang]}</p>
         </div>
         <div class="stack-items">${itemsHtml}</div>
       </div>
@@ -249,18 +239,12 @@ function renderAboutView() {
         </div>
 
         <div class="about-topic">
-          <h2 class="about-topic-title">${t.principlesTitle}</h2>
-          <ul class="principle-list">${principlesHtml}</ul>
-        </div>
-
-        <div class="about-topic">
           <h2 class="about-topic-title">${t.stackTitle}</h2>
           <div class="stack-matrix">${stackHtml}</div>
         </div>
 
         <div class="about-topic">
           <h2 class="about-topic-title">${t.projectsTitle}</h2>
-          <p class="about-topic-sub">${t.projectsSubtitle}</p>
           <div class="filter-bar" id="project-filters" role="tablist" aria-label="Filtrar projetos">
             ${filtersHtml}
           </div>
@@ -369,7 +353,6 @@ async function renderPostView(rootEl) {
     }
   }
 
-  // Guard against stale async fetch if user navigated away
   if (state.route !== 'post' || state.postSlug !== post.slug) return;
   const bodyEl = document.getElementById('article-body');
   if (bodyEl) {
@@ -401,7 +384,6 @@ function renderCurrentRoute(scrollTop = false) {
 function init() {
   state.lang = getInitialLang();
 
-  // Mount high-fidelity Tux ASCII background
   const tuxEl = document.getElementById('tux-ascii');
   if (tuxEl) {
     tuxEl.innerHTML = TUX_ASCII_HTML;
@@ -420,7 +402,6 @@ function init() {
     renderCurrentRoute(true);
   });
 
-  // Bilingual toggle
   const langToggle = document.getElementById('lang-toggle');
   if (langToggle) {
     langToggle.addEventListener('click', () => {
@@ -434,7 +415,6 @@ function init() {
     });
   }
 
-  // Mobile nav drawer
   const menuToggle = document.getElementById('menu-toggle');
   const mobileNav = document.getElementById('mobile-nav');
   if (menuToggle && mobileNav) {
@@ -452,7 +432,6 @@ function init() {
     });
   }
 
-  // Delegated interactions inside #view-root (project filters, project expand, post tag filters)
   const rootEl = document.getElementById('view-root');
   if (rootEl) {
     rootEl.addEventListener('click', (event) => {
