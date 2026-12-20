@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pedro marcon — devops &amp; java developer</title>
-  <meta name="description" content="Portfólio de Pedro Marcon (pvmarcon) focado em DevOps, Linux, Containers, CI/CD e desenvolvimento backend em Java / Spring Boot." />
-  <meta name="theme-color" content="#08090b" />
+  <meta name="description" content="Portfólio e notas técnicas de Pedro Marcon (pvmarcon) sobre DevOps, Linux, Java / Spring Boot, arquitetura de software e homelab." />
+  <meta name="theme-color" content="#050607" />
   <meta property="og:title" content="pedro marcon — devops &amp; java developer" />
-  <meta property="og:description" content="DevOps, Linux, Containers, CI/CD e desenvolvimento Java / Spring Boot." />
+  <meta property="og:description" content="DevOps, Linux, Java / Spring Boot, arquitetura de software e homelab." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pvmarcon.github.io/" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
@@ -17,49 +17,23 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#home">skip to content</a>
+  <a class="skip-link" href="#view-root">skip to content</a>
 
-  <!-- Linux Tux ASCII art fixed in the right background margin -->
+  <!-- High-fidelity shaded Linux Tux ASCII art in the right background -->
   <div class="tux-backdrop" aria-hidden="true">
-    <pre class="tux-ascii">                 .88888888:.
-                88888888.88888.
-              .8888888888888888.
-              888888888888888888
-              88' _`88'_  `88888
-              88 88 88 88  88888
-              88_88_<span class="tux-beak">::</span>_88_:88888
-              88<span class="tux-beak">:::,::,:::::</span>8888
-              88`<span class="tux-beak">:::::::::</span>'`8888
-             .88  `<span class="tux-beak">::::</span>'    8:88.
-            8888            `8:888.
-          .8888'             `888888.
-         .8888:..  .::.  ...:'8888888:.
-        .8888.'     :'     `'::`88:88888
-       .8888        '         `.888:8888.
-      888:8         .           888:88888
-    .888:88        .:           888:88888:
-    8888888.       ::           88:888888
-    `.::.888.      ::          .88888888
-   .<span class="tux-feet">::::::</span>.888.    ::         <span class="tux-feet">:::</span>`8888'<span class="tux-feet">.:.</span>
-  <span class="tux-feet">::::::::::</span>.888   '         .<span class="tux-feet">::::::::::::</span>
-  <span class="tux-feet">::::::::::::</span>.8    '      .:8<span class="tux-feet">::::::::::::</span>.
- .<span class="tux-feet">::::::::::::::</span>.        .:888<span class="tux-feet">:::::::::::::</span>
- <span class="tux-feet">:::::::::::::::</span>88:.__..:88888<span class="tux-feet">:::::::::::</span>'
-  `'.<span class="tux-feet">:::::::::::</span>88888888888.88<span class="tux-feet">:::::::::</span>'
-        `'<span class="tux-feet">:::</span>_:' -- '' -'-' `':_<span class="tux-feet">::::</span>'`</pre>
+    <pre class="tux-ascii" id="tux-ascii"></pre>
   </div>
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#home" class="brand" id="brand-link" aria-label="pvmarcon home">
+      <a href="#/" class="brand" id="brand-link" aria-label="pvmarcon home">
         <span class="brand-user">pvmarcon</span><span class="brand-sep">@</span><span class="brand-host">linux</span><span class="brand-prompt">:~$</span>
       </a>
 
       <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
-        <a href="#home" class="nav-link is-active" data-i18n="nav.home" data-section="home">home</a>
-        <a href="#projetos" class="nav-link" data-i18n="nav.projects" data-section="projetos">projetos</a>
-        <a href="#stack" class="nav-link" data-i18n="nav.stack" data-section="stack">stack</a>
-        <a href="#sobre" class="nav-link" data-i18n="nav.about" data-section="sobre">sobre</a>
+        <a href="#/" class="nav-link is-active" data-route="home">home</a>
+        <a href="#/about" class="nav-link" data-route="about">about</a>
+        <a href="#/writing" class="nav-link" data-route="writing">writing</a>
       </nav>
 
       <div class="header-actions">
@@ -78,62 +52,15 @@
     </div>
 
     <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Menu mobile">
-      <a href="#home" class="mobile-nav-link" data-i18n="nav.home">home</a>
-      <a href="#projetos" class="mobile-nav-link" data-i18n="nav.projects">projetos</a>
-      <a href="#stack" class="mobile-nav-link" data-i18n="nav.stack">stack</a>
-      <a href="#sobre" class="mobile-nav-link" data-i18n="nav.about">sobre</a>
+      <a href="#/" class="mobile-nav-link" data-route="home">home</a>
+      <a href="#/about" class="mobile-nav-link" data-route="about">about</a>
+      <a href="#/writing" class="mobile-nav-link" data-route="writing">writing</a>
     </nav>
   </header>
 
-  <main class="container main-content">
-    <!-- HERO -->
-    <section id="home" class="section hero-section">
-      <p class="meta-line" id="hero-meta-line" data-i18n="hero.metaLine">
-        brasil · devops · linux · java &amp; spring boot
-      </p>
-
-      <h1 class="hero-title" id="hero-title">pedro marcon</h1>
-
-      <div class="hero-copy">
-        <p id="hero-p1"></p>
-        <p id="hero-p2" data-i18n="hero.p2"></p>
-      </div>
-
-      <div class="hero-links" id="hero-links" aria-label="Links rápidos"></div>
-    </section>
-
-    <!-- CURATED PROJECTS -->
-    <section id="projetos" class="section projects-section">
-      <div class="section-header">
-        <span class="section-label" data-i18n="projects.sectionLabel">01 / curadoria github</span>
-        <h2 class="section-title" data-i18n="projects.heading">projetos em destaque</h2>
-        <p class="section-subtitle" data-i18n="projects.subtitle"></p>
-      </div>
-
-      <div class="filter-bar" id="project-filters" role="tablist" aria-label="Filtrar projetos"></div>
-
-      <div class="project-list" id="project-list"></div>
-    </section>
-
-    <!-- DEVOPS & JAVA STACK -->
-    <section id="stack" class="section stack-section">
-      <div class="section-header">
-        <span class="section-label" data-i18n="stack.sectionLabel">02 / arquitetura &amp; ferramentas</span>
-        <h2 class="section-title" data-i18n="stack.heading">stack devops &amp; java</h2>
-        <p class="section-subtitle" data-i18n="stack.subtitle"></p>
-      </div>
-
-      <div class="stack-matrix" id="stack-matrix"></div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="sobre" class="section about-section">
-      <div class="section-header">
-        <span class="section-label" data-i18n="about.sectionLabel">03 / perfil</span>
-        <h2 class="section-title" data-i18n="about.heading">sobre</h2>
-      </div>
-
-      <div class="about-topics" id="about-topics"></div>
+  <main class="container main-content" id="view-root">
+    <section class="page-view home-view">
+      <h1 class="page-title">pedro marcon</h1>
     </section>
   </main>
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Script de validação contínua (CI) do portfólio pvmarcon.github.io.
+ * Script de validação contínua (CI) do portfólio e blog pvmarcon.github.io.
  * Executa sem dependências externas no Node.js 22+.
  */
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { I18N, PROJECTS, STACK_LAYERS } from '../js/data.js';
+import { I18N, POSTS, PRINCIPLES, PROJECTS, STACK_LAYERS } from '../js/data.js';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const errors = [];
@@ -23,6 +23,8 @@ const requiredFiles = [
   'index.html',
   'css/styles.css',
   'js/data.js',
+  'js/markdown.js',
+  'js/tux.js',
   'js/app.js',
   'assets/favicon.svg',
   '.nojekyll',
@@ -34,7 +36,7 @@ for (const rel of requiredFiles) {
 }
 
 // 2. Validar sintaxe JavaScript dos módulos
-for (const jsFile of ['js/data.js', 'js/app.js']) {
+for (const jsFile of ['js/data.js', 'js/markdown.js', 'js/tux.js', 'js/app.js']) {
   try {
     execFileSync(process.execPath, ['--check', resolve(ROOT, jsFile)], { stdio: 'pipe' });
   } catch (err) {
@@ -77,7 +79,7 @@ const missingInPt = enKeys.filter((k) => !ptKeys.includes(k));
 assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join(', ')}`);
 assert(missingInPt.length === 0, `Chaves ausentes em I18N.pt: ${missingInPt.join(', ')}`);
 
-// 5. Validar estrutura dos projetos e stack
+// 5. Validar estrutura de projetos, princípios, stack e artigos Markdown
 assert(PROJECTS.length >= 5, `Esperados pelo menos 5 projetos curados, encontrados: ${PROJECTS.length}`);
 for (const project of PROJECTS) {
   assert(project.repoUrl.startsWith('https://github.com/'), `URL inválida no projeto ${project.id}`);
@@ -89,7 +91,19 @@ for (const project of PROJECTS) {
   );
 }
 
+assert(PRINCIPLES.pt.length === PRINCIPLES.en.length && PRINCIPLES.pt.length >= 4, 'Princípios de engenharia incompletos');
 assert(STACK_LAYERS.length === 4, `Esperadas 4 camadas de stack, encontradas: ${STACK_LAYERS.length}`);
+assert(POSTS.length >= 1, 'Esperado pelo menos 1 artigo em POSTS');
+
+for (const post of POSTS) {
+  assert(post.title.pt && post.title.en, `Título bilíngue ausente no post ${post.slug}`);
+  assert(post.summary.pt && post.summary.en, `Resumo bilíngue ausente no post ${post.slug}`);
+  assert(post.tags.length > 0, `Tags ausentes no post ${post.slug}`);
+  for (const lang of ['pt', 'en']) {
+    const mdPath = resolve(ROOT, `posts/${post.slug}.${lang}.md`);
+    assert(existsSync(mdPath), `Arquivo Markdown ausente: posts/${post.slug}.${lang}.md`);
+  }
+}
 
 if (errors.length > 0) {
   console.error('CI validation failed:\n' + errors.map((e) => `  - ${e}`).join('\n'));
@@ -97,5 +111,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `CI validation passed: ${requiredFiles.length} core files, ${localAssetRefs.length} local assets, ${ptKeys.length} i18n keys (PT/EN), ${PROJECTS.length} curated projects.`
+  `CI validation passed: ${requiredFiles.length} core files, ${localAssetRefs.length} local assets, ${ptKeys.length} i18n keys (PT/EN), ${PROJECTS.length} projects, ${POSTS.length} bilingual blog posts.`
 );

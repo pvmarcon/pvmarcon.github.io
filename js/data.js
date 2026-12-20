@@ -1,7 +1,8 @@
 /**
- * Configuração centralizada e bilíngue (PT-BR / EN) do portfólio.
- * Para atualizar seus dados pessoais (LinkedIn, e-mail, formação ou experiências),
- * edite apenas o objeto PROFILE abaixo e faça `git push` para a branch `main`.
+ * Configuração centralizada e bilíngue (PT-BR / EN) do portfólio e blog.
+ * - Para editar links pessoais ou experiências: altere PROFILE.
+ * - Para adicionar um novo post no blog: crie `posts/<slug>.pt.md` e `posts/<slug>.en.md`
+ *   e adicione uma entrada no array POSTS abaixo.
  */
 
 export const PROFILE = {
@@ -37,6 +38,45 @@ export const PROFILE = {
       },
     ],
   },
+};
+
+export const PRINCIPLES = {
+  pt: [
+    {
+      title: 'entender abaixo da abstração',
+      body: 'frameworks aceleram entregas, mas entender redes TCP/UDP, processos Linux, memória da JVM e filas evita diagnósticos no escuro quando algo falha.',
+    },
+    {
+      title: 'infraestrutura reproduzível',
+      body: 'se um serviço exige passos manuais ocultos para subir, ele está frágil. Docker multi-stage, Compose declarativo e CI automatizado são linha de base.',
+    },
+    {
+      title: 'observabilidade desde o início',
+      body: 'logs centralizados, métricas e dashboards provisionados como código fazem parte da arquitetura, não de um remendo pós-incidente.',
+    },
+    {
+      title: 'simplicidade e baixo acoplamento',
+      body: 'arquitetura boa reduz carga cognitiva: contratos claros, fronteiras bem definidas entre domínio e infraestrutura e o mínimo de dependências móveis.',
+    },
+  ],
+  en: [
+    {
+      title: 'understand beneath the abstraction',
+      body: 'frameworks accelerate delivery, yet knowing TCP/UDP networking, Linux processes, JVM memory, and queues prevents guessing in the dark when systems fail.',
+    },
+    {
+      title: 'reproducible infrastructure',
+      body: 'if a service relies on hidden manual steps to boot, it is fragile. Multi-stage Dockerfiles, declarative Compose stacks, and automated CI are baseline habits.',
+    },
+    {
+      title: 'observability from day one',
+      body: 'centralized logs, metrics, and dashboards provisioned as code belong in the architecture itself, not as an afterthought following an outage.',
+    },
+    {
+      title: 'simplicity and low coupling',
+      body: 'good software architecture lowers cognitive load: explicit contracts, clear boundaries between domain and infrastructure, and minimal moving parts.',
+    },
+  ],
 };
 
 export const PROJECTS = [
@@ -283,36 +323,89 @@ export const STACK_LAYERS = [
   },
 ];
 
+export const POSTS = [
+  {
+    slug: 'outbox-rabbitmq-observabilidade',
+    publishedAt: '2026-12-20',
+    readTime: { pt: '4 min de leitura', en: '4 min read' },
+    tags: ['architecture', 'rabbitmq', 'docker', 'observability'],
+    title: {
+      pt: 'Arquitetura offline-first com Outbox, RabbitMQ e Grafana + Loki',
+      en: 'Offline-first architecture with Outbox, RabbitMQ, and Grafana + Loki',
+    },
+    summary: {
+      pt: 'Como desacoplar eventos críticos da disponibilidade do banco principal e subir observabilidade provisionada como código no Docker Compose.',
+      en: 'How to decouple critical write paths from primary database availability and ship observability-as-code in Docker Compose.',
+    },
+  },
+  {
+    slug: 'go-docker-from-scratch',
+    publishedAt: '2026-12-15',
+    readTime: { pt: '3 min de leitura', en: '3 min read' },
+    tags: ['docker', 'linux', 'go', 'networking'],
+    title: {
+      pt: 'Empacotando um daemon Go em container Docker FROM scratch (~10 MB)',
+      en: 'Packaging a Go daemon into a ~10 MB FROM scratch Docker container',
+    },
+    summary: {
+      pt: 'Notas práticas sobre cross-compile estático sem CGO, imagens mínimas e broadcast UDP na rede local em containers Linux.',
+      en: 'Practical notes on CGO-free static cross-compilation, minimal images, and LAN UDP broadcast discovery inside Linux containers.',
+    },
+  },
+  {
+    slug: 'homelab-linux-devops-java',
+    publishedAt: '2026-12-08',
+    readTime: { pt: '3 min de leitura', en: '3 min read' },
+    tags: ['homelab', 'linux', 'devops', 'java'],
+    title: {
+      pt: 'Por que manter um homelab Linux acelera sua evolução em DevOps e Java',
+      en: 'Why running a Linux homelab accelerates your growth in DevOps and Java',
+    },
+    summary: {
+      pt: 'Operar serviços self-hosted em casa muda a maneira como você projeta configuração, memória da JVM, volumes e observabilidade.',
+      en: 'Operating self-hosted services at home changes how you think about configuration, JVM memory, volumes, and observability.',
+    },
+  },
+];
+
 export const I18N = {
   pt: {
     pageTitle: 'pedro marcon — devops & java developer',
     metaDescription:
-      'Portfólio de Pedro Marcon (pvmarcon) focado em DevOps, Linux, Containers, CI/CD e desenvolvimento backend em Java / Spring Boot.',
+      'Portfólio e notas técnicas de Pedro Marcon (pvmarcon) sobre DevOps, Linux, Java / Spring Boot, arquitetura de software e homelab.',
     nav: {
       home: 'home',
-      projects: 'projetos',
-      stack: 'stack',
-      about: 'sobre',
+      about: 'about',
+      writing: 'writing',
       menuLabel: 'abrir menu',
     },
-    hero: {
-      metaLine: 'brasil · devops · linux · java & spring boot',
+    home: {
       p1Prefix: 'desenvolvedor focado em ',
       p1Highlight1: 'devops',
       p1Mid: ' e ',
       p1Highlight2: 'java / spring boot',
-      p1Suffix:
-        ', construindo sistemas backend resilientes, containers enxutos em linux e esteiras automatizadas de ci/cd sem intervenção manual.',
-      p2: 'gosto de entender o que acontece abaixo da abstração — de redes udp, docker multi-stage e observabilidade com grafana/loki até APIs bem estruturadas em java 17 e go.',
-      linkGithub: 'github',
-      linkLinkedin: 'linkedin',
-      linkEmail: 'email',
-      linkProjects: 'ver projetos ↓',
+      p1Mid2: ', entusiasta de linux e open source, construindo backends resilientes, containers enxutos e fluxos automatizados no meu ',
+      p1LinkText: 'github',
+      p1Suffix: '.',
+      p2: 'curto muito homelab, música, arquitetura de software, linux e construir ferramentas self-hosted.',
+      linkAbout: 'sobre mim →',
+      linkWriting: 'textos & notas →',
+      linkGithub: 'github ↗',
     },
-    projects: {
-      sectionLabel: '01 / curadoria github',
-      heading: 'projetos em destaque',
-      subtitle: 'repositórios selecionados do meu github com foco direto em infraestrutura, observabilidade, sistemas linux e desenvolvimento java.',
+    about: {
+      title: 'about',
+      linksTitle: 'links',
+      whoTitle: 'quem sou?',
+      whoP1:
+        'sou um desenvolvedor brasileiro focado na interseção entre desenvolvimento backend em Java (Spring Boot) e práticas de DevOps. gosto de acompanhar o ciclo completo do software — da modelagem do domínio e APIs bem testadas até o empacotamento em containers enxutos, mensageria e monitoramento em ambiente Linux.',
+      whoP2:
+        'fora do horário comercial, passo boa parte do tempo mexendo no meu homelab Linux (testando Docker Compose, serviços self-hosted, redes locais e observabilidade), estudando arquitetura de software e ouvindo música enquanto escrevo código.',
+      principlesTitle: 'como penso engenharia',
+      stackTitle: 'stack & arquitetura',
+      projectsTitle: 'projetos em destaque',
+      projectsSubtitle:
+        'seleção dos meus repositórios mais relevantes para DevOps, sistemas Linux e desenvolvimento Java.',
+      expTitle: 'trajetória',
       filters: {
         all: 'todos',
         devops: 'devops & infra',
@@ -324,22 +417,16 @@ export const I18N = {
       collapseBtn: 'ocultar detalhes',
       repoLink: 'repositório ↗',
     },
-    stack: {
-      sectionLabel: '02 / arquitetura & ferramentas',
-      heading: 'stack devops & java',
-      subtitle: 'tecnologias utilizadas em projetos reais, organizadas por camada de engenharia.',
-    },
-    about: {
-      sectionLabel: '03 / perfil',
-      heading: 'sobre',
-      whoTitle: 'quem sou',
-      whoBody:
-        'desenvolvedor brasileiro focado na interseção entre engenharia de software em Java/Spring e cultura DevOps — automação de builds, containers enxutos, mensageria, Linux e observabilidade.',
-      focusTitle: 'foco de carreira',
-      focusBody:
-        'atuar construindo e operando backends confiáveis em Java (Spring Boot) e ambientes Linux containerizados, reduzindo atrito entre código e produção com pipelines de CI/CD rápidas e verificáveis.',
-      expTitle: 'trajetória',
-      linksTitle: 'links',
+    writing: {
+      title: 'writing',
+      intro: 'Escrevo sobre engenharia de software, DevOps, arquitetura, Java, Linux e homelab. Aqui estão alguns dos meus textos:',
+      publishedAt: 'Publicado em',
+      clearTag: 'limpar filtro',
+      filteredBy: 'filtrado por tag:',
+      backLink: '← voltar para writing',
+      loading: 'carregando artigo...',
+      notFoundTitle: 'artigo não encontrado',
+      notFoundBody: 'O texto solicitado não foi encontrado. Volte para a lista de publicações.',
     },
     footer: {
       left: 'pvmarcon · devops & java developer',
@@ -349,32 +436,40 @@ export const I18N = {
   en: {
     pageTitle: 'pedro marcon — devops & java developer',
     metaDescription:
-      'Portfolio of Pedro Marcon (pvmarcon) focused on DevOps, Linux, Containers, CI/CD, and Java / Spring Boot backend engineering.',
+      'Portfolio and technical writing by Pedro Marcon (pvmarcon) covering DevOps, Linux, Java / Spring Boot, software architecture, and homelabs.',
     nav: {
       home: 'home',
-      projects: 'projects',
-      stack: 'stack',
       about: 'about',
+      writing: 'writing',
       menuLabel: 'open menu',
     },
-    hero: {
-      metaLine: 'brazil · devops · linux · java & spring boot',
+    home: {
       p1Prefix: 'developer focused on ',
       p1Highlight1: 'devops',
       p1Mid: ' and ',
       p1Highlight2: 'java / spring boot',
-      p1Suffix:
-        ', building resilient backend services, lean linux containers, and automated ci/cd pipelines with zero manual deploys.',
-      p2: 'i like understanding what happens beneath the abstraction — from udp networking, multi-stage docker builds, and grafana/loki observability to well-structured apis in java 17 and go.',
-      linkGithub: 'github',
-      linkLinkedin: 'linkedin',
-      linkEmail: 'email',
-      linkProjects: 'view projects ↓',
+      p1Mid2: ', linux and open source enthusiast, building resilient backend systems, lean containers, and automated workflows over on ',
+      p1LinkText: 'github',
+      p1Suffix: '.',
+      p2: 'i really love homelabs, music, software architecture, linux, and building self-hosted tools.',
+      linkAbout: 'more about me →',
+      linkWriting: 'writing & notes →',
+      linkGithub: 'github ↗',
     },
-    projects: {
-      sectionLabel: '01 / github curation',
-      heading: 'featured projects',
-      subtitle: 'hand-picked repositories from my github highlighting infrastructure, observability, linux systems, and java backend engineering.',
+    about: {
+      title: 'about',
+      linksTitle: 'links',
+      whoTitle: 'who am i?',
+      whoP1:
+        'i am a brazilian developer working at the intersection of Java (Spring Boot) backend engineering and DevOps practices. i enjoy owning the full lifecycle of software — from clean domain modeling and well-tested APIs to lean container packaging, async messaging, and Linux observability.',
+      whoP2:
+        'outside of regular coding hours, you will usually find me tinkering with my Linux homelab (Docker Compose stacks, self-hosted tools, local networking, and telemetry), diving into software architecture, and listening to music while building things.',
+      principlesTitle: 'engineering mindset',
+      stackTitle: 'stack & architecture',
+      projectsTitle: 'featured projects',
+      projectsSubtitle:
+        'curated selection of my most relevant repositories for DevOps, Linux systems, and Java backend development.',
+      expTitle: 'experiences',
       filters: {
         all: 'all',
         devops: 'devops & infra',
@@ -386,22 +481,16 @@ export const I18N = {
       collapseBtn: 'hide details',
       repoLink: 'repository ↗',
     },
-    stack: {
-      sectionLabel: '02 / architecture & tooling',
-      heading: 'devops & java stack',
-      subtitle: 'technologies applied across real repositories, organized by engineering layer.',
-    },
-    about: {
-      sectionLabel: '03 / profile',
-      heading: 'about',
-      whoTitle: 'who am i?',
-      whoBody:
-        'brazilian developer focused on the intersection of Java/Spring software engineering and DevOps practices — build automation, lean containers, messaging, Linux, and observability.',
-      focusTitle: 'career focus',
-      focusBody:
-        'building and operating reliable Java (Spring Boot) backends and containerized Linux environments, removing friction between code and production with fast, verifiable CI/CD pipelines.',
-      expTitle: 'journey',
-      linksTitle: 'links',
+    writing: {
+      title: 'writing',
+      intro: 'I write about software engineering, DevOps, architecture, Java, Linux, and homelabs. Here are some of my latest posts:',
+      publishedAt: 'Published at',
+      clearTag: 'clear filter',
+      filteredBy: 'filtered by tag:',
+      backLink: '← back to writing',
+      loading: 'loading post...',
+      notFoundTitle: 'post not found',
+      notFoundBody: 'The requested article could not be found. Return to the writing index.',
     },
     footer: {
       left: 'pvmarcon · devops & java developer',
