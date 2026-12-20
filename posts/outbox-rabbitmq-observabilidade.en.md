@@ -1,39 +1,121 @@
-In [RotaSegura](https://github.com/pvmarcon/RotaSegura), the bus monitor scans each student's QR badge and sends `POST /api/v1/validar-qr`. If PostgreSQL or RabbitMQ is unreachable at that moment, the request cannot fail and force the monitor to rescan students.
+> "Everything fails, all the time." - Werner Vogels
 
-To avoid that coupling, the API never writes directly to PostgreSQL during the HTTP request.
+When an application only runs on a developer laptop, writing straight to the primary relational database inside an HTTP handler looks fine. That assumption breaks quickly once the network is unreliable, requests arrive in bursts, and every captured event matters operationally.
 
-## How the outbox flow works
+In this post I walk through the persistence and observability architecture I built for [RotaSegura](https://github.com/pvmarcon/RotaSegura), combining a **local SQLite WAL outbox**, **RabbitMQ**, **Redis**, **PostgreSQL**, and **Grafana + Loki** orchestrated with Docker Compose.
 
-When a scan hits the FastAPI backend:
+## Table of Contents
+- [The problem](#the-problem)
+- [Architecture overview](#architecture-overview)
+- [Implementing the SQLite outbox](#implementing-the-sqlite-outbox)
+- [Worker publishing and consuming via RabbitMQ](#worker-publishing-and-consuming-via-rabbitmq)
+- [Observability provisioned as code](#observability-provisioned-as-code)
+- [Trade-offs and limits](#trade-offs-and-limits)
+- [Conclusion](#conclusion)
 
-1. The `HMAC-SHA256` signature on the token is verified.
-2. Redis runs `SET qr_scan:{hash} NX EX 120` to prevent duplicate scans in a short window.
-3. Live trip state (`live:trip:{trip}:boarded`) is updated in Redis so the parent view picks it up on the next poll.
-4. The event is inserted into a local SQLite database (`offline_events.db`) stored in a shared Docker volume with status `pending`.
+## The problem
 
-At that point, the HTTP response returns to the scanner.
+In RotaSegura, a monitor inside a school bus scans each student's QR badge and sends `POST /api/v1/validar-qr`. At the same time, parents follow live trip updates on their phones and operators need durable history in PostgreSQL for dashboards in Grafana.
 
-In parallel, the `bus_worker` container polls `pending` rows, marks them `processing`, publishes to the durable `student_events` RabbitMQ queue with publisher confirms, and updates the row to `sent` (or `failed`). The worker also consumes the queue and writes the final row into PostgreSQL.
+Writing synchronously to PostgreSQL and publishing straight to a message broker inside `/validar-qr` introduces three immediate failure modes:
 
-## Containers in `docker-compose.yml`
+1. **Dropped events during hiccups:** a broker restart or short database blip returns HTTP 500 to the scanner while students are boarding.
+2. **Duplicate scans:** without fast idempotency checks, scanning the same badge twice within two seconds creates duplicate boarding entries.
+3. **Coupled tail latency:** scanner responsiveness becomes bounded by the slowest downstream component.
 
-All 7 containers run on the same Compose network:
+## Architecture overview
 
-| Container | Image | Port | Role |
+The design splits the synchronous critical path (validating the badge and updating live state) from the asynchronous convergence path (durable queueing and relational history).
+
+![RotaSegura architecture diagram: FastAPI writes to Redis and the SQLite outbox; worker drains via RabbitMQ into PostgreSQL, monitored by Grafana and Loki](./assets/diagrams/rotasegura-arch.svg)
+
+All seven containers start on a single Docker Compose network:
+
+| Container | Image | Port | Responsibility |
 |---|---|---|---|
-| `bus_app` | `python:3.12-slim` | `8000` | FastAPI backend and Jinja2 templates |
-| `bus_worker` | `python:3.12-slim` | - | Drains SQLite outbox and consumes RabbitMQ |
-| `bus_postgres` | `postgres:15-alpine` | `5433` | Core catalog and event history |
+| `bus_app` | `python:3.12-slim` | `8000` | FastAPI backend, HMAC-SHA256 validation, templates |
+| `bus_worker` | `python:3.12-slim` | - | Drains SQLite outbox, publishes & consumes RabbitMQ |
+| `bus_postgres` | `postgres:15-alpine` | `5433` | Core catalog (schools, buses, students) and history |
 | `bus_rabbitmq` | `rabbitmq:3-management` | `5672`, `15672` | Durable `student_events` queue |
-| `bus_redis` | `redis:7-alpine` | `6379` | Live state and anti-replay |
-| `bus_grafana` | `grafana/grafana` | `3000` | SQL dashboards over event history |
+| `bus_redis` | `redis:7-alpine` | `6379` | Live trip state and QR anti-replay |
+| `bus_grafana` | `grafana/grafana` | `3000` | SQL dashboards provisioned via YAML |
 | `bus_loki` | `grafana/loki` | `3100` | Container log aggregation |
 
-## Provisioning Grafana without manual UI setup
+When a scan hits the API:
 
-Rather than recreating datasources and dashboards every time volumes are wiped, `application/grafana/provisioning/` is bind-mounted into `/etc/grafana/provisioning/`:
+1. The `HMAC-SHA256` token signature and expiration are checked in memory.
+2. Redis runs `SET qr_scan:{hash} NX EX 120` — if the badge was already scanned within 120 seconds, the duplicate is rejected immediately.
+3. Live trip state (`live:trip:{trip}:boarded`) is updated in Redis so parent polling stays cheap.
+4. The event is inserted into the local SQLite `offline_events` table (on the shared `offline_data` volume) with status `pending`, and the HTTP response returns.
+
+## Implementing the SQLite outbox
+
+To allow concurrent reads and writes between `bus_app` and `bus_worker` without hitting `database is locked`, every SQLite connection enables WAL mode and a 30-second busy timeout in `application/local_store.py`:
+
+```python
+def _connect(database_path: str) -> sqlite3.Connection:
+    Path(database_path).parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(database_path, timeout=30)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("PRAGMA busy_timeout=30000")
+    return connection
+```
+
+The table explicitly tracks each row's state machine (`pending`, `processing`, `sent`, `failed`) with a composite index covering the worker's polling query:
+
+```sql
+CREATE TABLE IF NOT EXISTS offline_events (
+    id TEXT PRIMARY KEY,
+    payload TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'processing', 'sent', 'failed')),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    next_attempt_at REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_offline_events_ready
+    ON offline_events(status, next_attempt_at, created_at);
+```
+
+One important detail inside `claim_batch()`: before picking `pending` rows, it resets any rows stuck in `processing` whose `updated_at` is older than `OFFLINE_PROCESSING_TIMEOUT_SECONDS`. If the worker crashes mid-batch, events automatically become claimable again.
+
+## Worker publishing and consuming via RabbitMQ
+
+`bus_worker` (`application/worker.py`) pulls batches from SQLite and publishes them to `student_events` with `delivery_mode=2` so RabbitMQ persists messages to disk:
+
+```python
+def publish_local_batch(channel) -> int:
+    events = claim_batch(
+        SQLITE_PATH,
+        OFFLINE_BATCH_SIZE,
+        OFFLINE_PROCESSING_TIMEOUT_SECONDS,
+    )
+    if not events:
+        return 0
+
+    for event in events:
+        channel.basic_publish(
+            exchange="",
+            routing_key="student_events",
+            body=json.dumps(event).encode("utf-8"),
+            properties=pika.BasicProperties(delivery_mode=2),
+        )
+        mark_sent(SQLITE_PATH, event["event_id"])
+    return len(events)
+```
+
+On the consumer side, each delivered message is written into PostgreSQL's `student_events` table indexed by `created_at`, backing historical reporting and Grafana queries.
+
+## Observability provisioned as code
+
+Clicking through the Grafana UI to configure datasources and dashboards breaks the moment someone runs `docker compose up` on a fresh machine. Instead, `application/grafana/provisioning/` is mounted directly at `/etc/grafana/provisioning/`:
 
 ```yaml
+# application/grafana/provisioning/dashboards/default.yml
+apiVersion: 1
 providers:
   - name: default
     type: file
@@ -41,8 +123,15 @@ providers:
       path: /etc/grafana/provisioning/dashboards
 ```
 
-`datasources/postgres.yml` points straight to `postgres:5432`, and the dashboard JSON is loaded on first boot.
+The PostgreSQL datasource points to `postgres:5432` on the internal network, `smart-city.json` loads automatically on boot, and every container caps Docker `json-file` logs (`max-size: "10m"`, `max-file: "3"`) alongside Loki on port `3100`.
 
-## Trade-off to keep in mind
+## Trade-offs and limits
 
-Sharing a SQLite file through a Docker volume works well when API and worker run on the same Linux host. Scaling the API horizontally across separate machines would require either a sidecar worker per host or moving the local buffer per node.
+This layout works well for single-host and edge setups, with two clear boundaries:
+
+- **Shared volume locality:** sharing a SQLite file between API and worker only holds on a single Docker host. Horizontal scaling across machines requires either one sidecar worker per host or switching the outbox to the service's own transactional database.
+- **At-least-once delivery:** if the worker crashes after `basic_publish` and before `mark_sent()`, the event will be published again. Downstream consumers must handle `event_id` idempotently to avoid duplicate rows in PostgreSQL.
+
+## Conclusion
+
+Separating local durable buffering (SQLite WAL), fast ephemeral state (Redis), and asynchronous persistence (RabbitMQ + PostgreSQL) keeps RotaSegura's write path predictable even when downstream containers restart. Provisioning Grafana and Loki inside the same Compose stack ensures the system starts observable with a single command.

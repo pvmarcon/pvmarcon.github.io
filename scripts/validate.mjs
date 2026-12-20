@@ -28,7 +28,10 @@ const requiredFiles = [
   'js/tux.js',
   'js/app.js',
   'assets/favicon.svg',
-  'assets/home-etching.jpg',
+  'assets/flammarion-1888.jpg',
+  'assets/diagrams/rotasegura-arch.svg',
+  'assets/diagrams/cam-arch.svg',
+  'assets/diagrams/homelab-arch.svg',
   '.nojekyll',
   '.github/workflows/deploy.yml',
 ];
@@ -81,16 +84,11 @@ const missingInPt = enKeys.filter((k) => !ptKeys.includes(k));
 assert(missingInEn.length === 0, `Chaves ausentes em I18N.en: ${missingInEn.join(', ')}`);
 assert(missingInPt.length === 0, `Chaves ausentes em I18N.pt: ${missingInPt.join(', ')}`);
 
-// 5. Validar estrutura de projetos, stack com ícones e artigos Markdown
+// 5. Validar estrutura de projetos, stack com ícones e artigos Markdown + diagramas
 assert(PROJECTS.length >= 5, `Esperados pelo menos 5 projetos curados, encontrados: ${PROJECTS.length}`);
 for (const project of PROJECTS) {
   assert(project.repoUrl.startsWith('https://github.com/'), `URL inválida no projeto ${project.id}`);
-  assert(project.role.pt && project.role.en, `Role bilíngue incompleta em ${project.id}`);
-  assert(project.summary.pt && project.summary.en, `Summary bilíngue incompleto em ${project.id}`);
-  assert(
-    project.highlights.pt.length > 0 && project.highlights.en.length > 0,
-    `Highlights bilíngues ausentes em ${project.id}`
-  );
+  assert(project.description.pt && project.description.en, `Descrição bilíngue incompleta em ${project.id}`);
 }
 
 assert(STACK_LAYERS.length === 4, `Esperadas 4 camadas de stack, encontradas: ${STACK_LAYERS.length}`);
@@ -109,6 +107,13 @@ for (const post of POSTS) {
   for (const lang of ['pt', 'en']) {
     const mdPath = resolve(ROOT, `posts/${post.slug}.${lang}.md`);
     assert(existsSync(mdPath), `Arquivo Markdown ausente: posts/${post.slug}.${lang}.md`);
+    if (existsSync(mdPath)) {
+      const md = readFileSync(mdPath, 'utf8');
+      const imgRefs = [...md.matchAll(/!\[[^\]]*\]\((\.\/[^)\s]+)\)/g)].map((m) => m[1]);
+      for (const imgRef of imgRefs) {
+        assert(existsSync(resolve(ROOT, imgRef)), `Imagem/diagrama referenciado em ${post.slug}.${lang}.md não existe: ${imgRef}`);
+      }
+    }
   }
 }
 
@@ -118,5 +123,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `CI validation passed: ${requiredFiles.length} core files, ${localAssetRefs.length} local assets, ${ptKeys.length} i18n keys (PT/EN), ${PROJECTS.length} projects, ${POSTS.length} bilingual blog posts.`
+  `CI validation passed: ${requiredFiles.length} core files, ${localAssetRefs.length} local assets, ${ptKeys.length} i18n keys (PT/EN), ${PROJECTS.length} projects, ${POSTS.length} long-form bilingual articles with diagrams.`
 );

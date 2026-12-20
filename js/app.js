@@ -10,9 +10,7 @@ const state = {
   lang: 'pt',
   route: 'home',
   postSlug: null,
-  projectFilter: 'all',
   tagFilter: null,
-  expandedProjects: new Set(['RotaSegura', 'cabeleleila']),
 };
 
 function getInitialLang() {
@@ -92,71 +90,17 @@ function renderHomeView() {
 
       <figure class="home-figure">
         <img
-          src="./assets/home-etching.jpg"
+          src="./assets/flammarion-1888.jpg"
           alt="${h.artAlt}"
           class="home-artwork"
           width="1280"
-          height="705"
+          height="1072"
           decoding="async"
         />
         <figcaption class="home-figcaption">${h.artCaption}</figcaption>
       </figure>
     </section>
   `;
-}
-
-function renderProjectsHtml() {
-  const t = I18N[state.lang].about;
-  const visible =
-    state.projectFilter === 'all'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.categories.includes(state.projectFilter));
-
-  return visible
-    .map((project) => {
-      const expanded = state.expandedProjects.has(project.id);
-      const accentClass = project.accent === 'java' ? 'project-row--java' : 'project-row--linux';
-      const panelId = `highlights-${project.id}`;
-      const tagsHtml = project.stack.map((tag) => `<span class="tech-tag">${tag}</span>`).join('');
-      const highlightsHtml = project.highlights[state.lang]
-        .map((item) => `<li>${item}</li>`)
-        .join('');
-
-      return `
-        <article class="project-row ${accentClass}" data-project-id="${project.id}">
-          <div class="project-top">
-            <div class="project-heading-group">
-              <span class="project-index">${project.index}</span>
-              <h3 class="project-name">
-                <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer">${project.name}</a>
-              </h3>
-              <span class="project-role">${project.role[state.lang]}</span>
-            </div>
-            <a class="project-repo-link" href="${project.repoUrl}" target="_blank" rel="noopener noreferrer">${t.repoLink}</a>
-          </div>
-
-          <p class="project-summary">${project.summary[state.lang]}</p>
-
-          <div class="project-tags">${tagsHtml}</div>
-
-          <button
-            type="button"
-            class="project-details-toggle"
-            data-toggle-project="${project.id}"
-            aria-expanded="${expanded}"
-            aria-controls="${panelId}"
-          >
-            <span>${expanded ? '−' : '+'}</span>
-            <span>${expanded ? t.collapseBtn : t.expandBtn}</span>
-          </button>
-
-          <ul class="project-highlights" id="${panelId}" ${expanded ? '' : 'hidden'}>
-            ${highlightsHtml}
-          </ul>
-        </article>
-      `;
-    })
-    .join('');
 }
 
 function renderAboutView() {
@@ -168,7 +112,7 @@ function renderAboutView() {
       ? `<a href="${PROFILE.links.linkedin}" target="_blank" rel="noopener noreferrer" class="editorial-link">linkedin</a>`
       : null,
     PROFILE.links.email
-      ? `<a href="${PROFILE.links.email}" class="editorial-link editorial-link--java">email</a>`
+      ? `<a href="${PROFILE.links.email}" class="editorial-link">email</a>`
       : null,
   ]
     .filter(Boolean)
@@ -197,28 +141,34 @@ function renderAboutView() {
     `;
   }).join('');
 
-  const filterKeys = ['all', 'devops', 'java', 'systems', 'automation'];
-  const filtersHtml = filterKeys
-    .map((key) => {
-      const count =
-        key === 'all'
-          ? PROJECTS.length
-          : PROJECTS.filter((p) => p.categories.includes(key)).length;
-      const isActive = state.projectFilter === key;
-      return `<button type="button" role="tab" aria-selected="${isActive}" class="filter-btn ${isActive ? 'is-active' : ''}" data-filter="${key}">${t.filters[key]} (${count})</button>`;
+  const educationBlock = PROFILE.education[state.lang]
+    ? `
+      <div class="about-topic">
+        <h2 class="about-topic-title">${t.educationTitle}</h2>
+        <p class="about-text">${PROFILE.education[state.lang]}</p>
+      </div>
+    `
+    : '';
+
+  const expsHtml = PROFILE.experiences[state.lang]
+    .map((exp) => {
+      const placeHtml = exp.url
+        ? `<a href="${exp.url}" target="_blank" rel="noopener noreferrer" class="editorial-link"><strong>${exp.place}</strong></a>`
+        : `<strong>${exp.place}</strong>`;
+      const content = `${exp.role} · ${placeHtml}`;
+      return exp.past
+        ? `<p class="exp-item is-past"><del>${content}</del></p>`
+        : `<p class="exp-item"><strong>${content}</strong></p>`;
     })
     .join('');
 
-  const expsHtml = PROFILE.experiences[state.lang]
-    .map(
-      (exp) => `
-      <p class="exp-item ${exp.past ? 'is-past' : ''}">
-        ${exp.role} · <strong>${exp.place}</strong>
-        <span class="exp-period">(${exp.period})</span>
-      </p>
+  const projectsHtml = PROJECTS.map(
+    (project) => `
+      <li class="about-project-item">
+        <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer" class="editorial-link">${project.name}</a>: ${project.description[state.lang]}
+      </li>
     `
-    )
-    .join('');
+  ).join('');
 
   return `
     <section class="page-view about-view">
@@ -232,10 +182,7 @@ function renderAboutView() {
 
         <div class="about-topic">
           <h2 class="about-topic-title">${t.whoTitle}</h2>
-          <div class="about-prose">
-            <p>${t.whoP1}</p>
-            <p>${t.whoP2}</p>
-          </div>
+          <p class="about-text">${t.whoBody}</p>
         </div>
 
         <div class="about-topic">
@@ -243,17 +190,16 @@ function renderAboutView() {
           <div class="stack-matrix">${stackHtml}</div>
         </div>
 
-        <div class="about-topic">
-          <h2 class="about-topic-title">${t.projectsTitle}</h2>
-          <div class="filter-bar" id="project-filters" role="tablist" aria-label="Filtrar projetos">
-            ${filtersHtml}
-          </div>
-          <div class="project-list" id="project-list">${renderProjectsHtml()}</div>
-        </div>
+        ${educationBlock}
 
         <div class="about-topic">
           <h2 class="about-topic-title">${t.expTitle}</h2>
           <div class="exp-list">${expsHtml}</div>
+        </div>
+
+        <div class="about-topic">
+          <h2 class="about-topic-title">${t.projectsTitle}</h2>
+          <ul class="about-project-list">${projectsHtml}</ul>
         </div>
       </div>
     </section>
@@ -435,22 +381,14 @@ function init() {
   const rootEl = document.getElementById('view-root');
   if (rootEl) {
     rootEl.addEventListener('click', (event) => {
-      const filterBtn = event.target.closest('[data-filter]');
-      if (filterBtn) {
-        state.projectFilter = filterBtn.getAttribute('data-filter');
-        renderCurrentRoute(false);
-        return;
-      }
-
-      const toggleProjBtn = event.target.closest('[data-toggle-project]');
-      if (toggleProjBtn) {
-        const id = toggleProjBtn.getAttribute('data-toggle-project');
-        if (state.expandedProjects.has(id)) {
-          state.expandedProjects.delete(id);
-        } else {
-          state.expandedProjects.add(id);
+      const tocLink = event.target.closest('[data-toc-target]');
+      if (tocLink) {
+        event.preventDefault();
+        const targetId = tocLink.getAttribute('data-toc-target');
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-        renderCurrentRoute(false);
         return;
       }
 

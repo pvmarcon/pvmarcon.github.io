@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-label="RotaSegura event-driven Outbox and observability architecture">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c8799" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e39a3c" />
+    </marker>
+    <style>
+      .bg { fill: #090b0e; }
+      .frame { fill: none; stroke: #252b36; stroke-width: 1; stroke-dasharray: 4 4; }
+      .box { fill: #11141b; stroke: #333c4d; stroke-width: 1.25; }
+      .box-green { fill: #101613; stroke: #3fb950; stroke-width: 1.25; }
+      .box-amber { fill: #16130e; stroke: #e39a3c; stroke-width: 1.25; }
+      .title { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; fill: #e4e7ec; }
+      .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #8b95a5; }
+      .lbl { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: #9aa4b2; }
+      .zone { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: #667085; }
+      .line { fill: none; stroke: #7c8799; stroke-width: 1.3; }
+      .line-green { fill: none; stroke: #3fb950; stroke-width: 1.4; }
+      .line-amber { fill: none; stroke: #e39a3c; stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="880" height="390" />
+
+  <!-- Docker Compose boundary -->
+  <rect class="frame" x="195" y="20" width="665" height="350" />
+  <text class="zone" x="208" y="38">docker compose network (7 containers)</text>
+
+  <!-- Client: Scanner -->
+  <rect class="box" x="20" y="95" width="140" height="66" />
+  <text class="title" x="34" y="122">Monitor / QR</text>
+  <text class="sub" x="34" y="140">POST /validar-qr</text>
+
+  <!-- Client: Parents -->
+  <rect class="box" x="20" y="235" width="140" height="66" />
+  <text class="title" x="34" y="262">App dos Pais</text>
+  <text class="sub" x="34" y="280">polling /pais</text>
+
+  <!-- API FastAPI -->
+  <rect class="box-green" x="220" y="95" width="155" height="72" />
+  <text class="title" x="235" y="120">bus_app (FastAPI)</text>
+  <text class="sub" x="235" y="138">HMAC-SHA256</text>
+  <text class="sub" x="235" y="153">port :8000</text>
+
+  <!-- Redis -->
+  <rect class="box" x="220" y="235" width="155" height="68" />
+  <text class="title" x="235" y="261">bus_redis</text>
+  <text class="sub" x="235" y="278">anti-replay NX EX</text>
+  <text class="sub" x="235" y="292">live trip state</text>
+
+  <!-- SQLite Outbox -->
+  <rect class="box-amber" x="430" y="95" width="165" height="72" />
+  <text class="title" x="445" y="120">SQLite Outbox</text>
+  <text class="sub" x="445" y="138">volume: offline_data</text>
+  <text class="sub" x="445" y="153">pending -&gt; sent</text>
+
+  <!-- Worker -->
+  <rect class="box-green" x="430" y="235" width="165" height="68" />
+  <text class="title" x="445" y="261">bus_worker</text>
+  <text class="sub" x="445" y="278">claim_batch()</text>
+  <text class="sub" x="445" y="292">publish + consume</text>
+
+  <!-- RabbitMQ -->
+  <rect class="box-amber" x="660" y="95" width="175" height="68" />
+  <text class="title" x="675" y="120">bus_rabbitmq</text>
+  <text class="sub" x="675" y="137">queue: student_events</text>
+  <text class="sub" x="675" y="151">delivery_mode=2</text>
+
+  <!-- PostgreSQL -->
+  <rect class="box" x="660" y="200" width="175" height="64" />
+  <text class="title" x="675" y="226">bus_postgres</text>
+  <text class="sub" x="675" y="244">student_events :5433</text>
+
+  <!-- Grafana + Loki -->
+  <rect class="box" x="660" y="295" width="175" height="58" />
+  <text class="title" x="675" y="320">Grafana + Loki</text>
+  <text class="sub" x="675" y="338">:3000 (IaC) / :3100</text>
+
+  <!-- Arrows -->
+  <path class="line-green" d="M 160 128 L 218 128" marker-end="url(#arr-green)" />
+  <text class="lbl" x="167" y="119">HTTP</text>
+
+  <path class="line" d="M 160 268 L 218 268" marker-end="url(#arr)" />
+  <path class="line" d="M 297 167 L 297 233" marker-end="url(#arr)" />
+  <text class="lbl" x="304" y="204">sync state</text>
+
+  <path class="line-amber" d="M 375 131 L 428 131" marker-end="url(#arr-amber)" />
+  <text class="lbl" x="382" y="121">WAL write</text>
+
+  <path class="line-amber" d="M 512 167 L 512 233" marker-end="url(#arr-amber)" />
+  <text class="lbl" x="520" y="204">poll 5s</text>
+
+  <path class="line-green" d="M 595 250 L 630 250 L 630 129 L 658 129" marker-end="url(#arr-green)" />
+  <text class="lbl" x="601" y="118">AMQP</text>
+
+  <path class="line" d="M 747 163 L 747 198" marker-end="url(#arr)" />
+  <text class="lbl" x="755" y="185">consume</text>
+
+  <path class="line" d="M 595 274 L 630 274 L 630 232 L 658 232" marker-end="url(#arr)" />
+
+  <path class="line" d="M 747 295 L 747 266" marker-end="url(#arr)" />
+  <text class="lbl" x="755" y="284">SQL</text>
+</svg>

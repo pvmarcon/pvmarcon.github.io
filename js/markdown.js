@@ -1,7 +1,8 @@
 /**
  * Leitor Markdown enxuto e sem dependências externas para a aba Writing.
- * Suporta títulos (h2-h4), parágrafos, listas, citações, blocos de código,
- * código inline, links, negrito, itálico e tabelas simples.
+ * Suporta títulos com IDs automáticos (para Table of Contents), imagens/diagramas,
+ * parágrafos, listas, citações, blocos de código, código inline, links, negrito,
+ * itálico e tabelas.
  */
 
 function escapeHtml(str) {
@@ -11,6 +12,16 @@ function escapeHtml(str) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function slugifyHeading(text) {
+  return String(text)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[`*_~[\]()]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 function renderInline(raw) {
@@ -23,8 +34,12 @@ function renderInline(raw) {
 
   text = escapeHtml(text);
 
-  // Links: [label](url)
+  // Links: [label](url) — preserve internal #section anchors without breaking SPA hash routing
   text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[^\s)]+)\)/g, (_, label, url) => {
+    if (url.startsWith('#') && !url.startsWith('#/')) {
+      const targetId = url.slice(1);
+      return `<a href="${url}" class="toc-link" data-toc-target="${targetId}">${label}</a>`;
+    }
     const external = url.startsWith('http');
     const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<a href="${url}"${attrs}>${label}</a>`;
@@ -62,17 +77,32 @@ export function renderMarkdown(markdown) {
         codeLines.push(lines[i]);
         i += 1;
       }
-      i += 1; // skip closing fence
+      i += 1;
       const langAttr = lang ? ` data-lang="${escapeHtml(lang)}"` : '';
       html.push(`<pre class="md-pre"${langAttr}><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
       continue;
     }
 
-    // Headings
+    // Standalone image / architecture diagram: ![caption](./path.svg)
+    const imgMatch = line.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (imgMatch) {
+      const alt = escapeHtml(imgMatch[1]);
+      const src = escapeHtml(imgMatch[2]);
+      const caption = alt ? `<figcaption class="md-figcaption">${alt}</figcaption>` : '';
+      html.push(
+        `<figure class="md-figure"><img src="${src}" alt="${alt}" loading="lazy" />${caption}</figure>`
+      );
+      i += 1;
+      continue;
+    }
+
+    // Headings with automatic slug IDs
     const headingMatch = line.match(/^(#{2,4})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length;
-      html.push(`<h${level}>${renderInline(headingMatch[2].trim())}</h${level}>`);
+      const rawTitle = headingMatch[2].trim();
+      const id = slugifyHeading(rawTitle);
+      html.push(`<h${level} id="${id}">${renderInline(rawTitle)}</h${level}>`);
       i += 1;
       continue;
     }
@@ -110,7 +140,7 @@ export function renderMarkdown(markdown) {
           .map((cell) => cell.trim());
 
       const headers = parseRow(line);
-      i += 2; // skip header & separator
+      i += 2;
       const bodyRows = [];
       while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
         bodyRows.push(parseRow(lines[i]));
@@ -147,12 +177,13 @@ export function renderMarkdown(markdown) {
       continue;
     }
 
-    // Paragraph (collect consecutive text lines)
+    // Paragraph
     const paraLines = [];
     while (
       i < lines.length &&
       lines[i].trim() &&
       !lines[i].trim().startsWith('```') &&
+      !/^!\[[^\]]*\]\([^)\s]+\)$/.test(lines[i].trim()) &&
       !/^#{2,4}\s+/.test(lines[i]) &&
       !lines[i].trim().startsWith('> ') &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
